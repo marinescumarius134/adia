@@ -55,14 +55,15 @@ window.AC = (() => {
   }
   const emailOk = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s).trim());
 
-  /* footer line: who runs the site, contact, privacy, method */
-  function siteLine(lang) {
+  /* footer line: who runs the site, contact, the air page (not on the air page itself), privacy, method */
+  function siteLine(lang, here) {
     const s = window.SITE || {}, ro = lang !== "en";
     const who = s.operator
       ? (ro ? "Site administrat de " : "Site run by ") + esc(s.operator)
       : (ro ? "Datele administratorului site-ului se completează înainte de lansare." : "The site operator's details are added before launch.");
     const mail = s.contact && emailOk(s.contact) ? ` · <a href="mailto:${esc(s.contact)}">${esc(s.contact)}</a>` : "";
-    return `${who}${mail} · <a href="confidentialitate.html">${ro ? "Confidențialitate" : "Privacy"}</a> · <a href="metoda.html">${ro ? "Cum estimăm" : "How we estimate"}</a>`;
+    const air = here === "aer" ? "" : ` · <a href="aer.html#${ro ? "ro" : "en"}">${ro ? "Aerul de lângă tine" : "Air near you"}</a>`;
+    return `${who}${mail}${air} · <a href="confidentialitate.html">${ro ? "Confidențialitate" : "Privacy"}</a> · <a href="metoda.html">${ro ? "Cum estimăm" : "How we estimate"}</a>`;
   }
 
   /* after the double opt-in link: Brevo sends people to ...?confirmat=1 */

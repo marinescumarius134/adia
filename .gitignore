@@ -22,6 +22,8 @@
 !/website/eea.py
 !/website/smog_alert.py
 !/website/fonts/
+!/website/favicon.ico
+!/website/icons/
 !/website/netlify/
 !/website/data/
 /website/data/*

@@ -26,7 +26,11 @@ a { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .top { display: flex; align-items: center; justify-content: space-between; padding-block: 18px; }
 .mark { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; min-height: 40px; }
-.mark i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.logo { width: 34px; height: auto; flex: none; color: var(--fg); overflow: visible; }
+.logo-glass { fill: var(--line); }
+.logo-sun { fill: #f4a259; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .logo-sun { fill: #e8893a; } }
+:root[data-theme="light"] .logo-sun { fill: #e8893a; }
 .lang { display: flex; border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px; }
 .lang button { font: 600 0.85rem var(--font-mono); letter-spacing: 0.06em; color: var(--fg-2); background: none; border: 0; min-width: 44px; min-height: 36px; border-radius: 999px; cursor: pointer; }
 .lang button[aria-pressed="true"] { background: var(--panel); color: var(--fg); }
@@ -58,7 +62,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
 </style>
 
 <header class="top wrap">
-  <a class="mark" href="index.html"><i aria-hidden="true"></i>Adia</a>
+  <a class="mark" href="index.html"><svg class="logo" viewBox="217 231 646 638" aria-hidden="true" focusable="false"><defs> <filter id="lg-glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="34"/></filter> <mask id="lg-moon"><circle cx="720" cy="484.2" r="60" fill="#fff"/><circle cx="748.8" cy="462.6" r="51.6" fill="#000"/></mask> </defs> <path d="M405 315 L255 269 L255 831 L405 785 Z" class="logo-glass"/> <g fill="none" stroke="currentColor" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"> <rect x="405" y="315" width="420" height="470" rx="22"/> <line x1="615" y1="315" x2="615" y2="785"/> <path d="M405 325 L255 269 L255 831 L405 775"/> </g> <circle cx="510" cy="484.2" r="84" class="logo-sun" opacity="0.55" filter="url(#lg-glow)"/> <circle cx="510" cy="484.2" r="56" class="logo-sun"/> <circle cx="720" cy="484.2" r="60" fill="currentColor" mask="url(#lg-moon)"/></svg>Adia</a>
   <div class="lang" role="group" aria-label="Limba / Language">
     <button type="button" id="lang-ro" data-lang="ro" aria-pressed="true">RO</button>
     <button type="button" id="lang-en" data-lang="en" aria-pressed="false">EN</button>

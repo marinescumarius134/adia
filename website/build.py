@@ -27,7 +27,14 @@ PAGES = {
     "metoda-app.html": "metoda.html",
     "confidentialitate-app.html": "confidentialitate.html",
 }
-STATIC = ["site.js", "fonts"]
+STATIC = ["site.js", "fonts", "favicon.ico", "icons"]   # favicon.ico and icons/ come from brand/make_logo.py
+
+# The browser-tab and phone home-screen icons, added to every page's <head>
+ICONS = (
+    '<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">\n'
+    '<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">\n'
+    '<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">\n'
+)
 
 # Security headers. The CSP also keeps the promise in the privacy notice: nothing loads from other companies.
 HEADERS = """/*
@@ -40,6 +47,10 @@ HEADERS = """/*
   Cache-Control: public, max-age=31536000, immutable
 /site.js
   Cache-Control: public, max-age=300
+/icons/*
+  Cache-Control: public, max-age=86400
+/favicon.ico
+  Cache-Control: public, max-age=86400
 """
 
 
@@ -49,7 +60,7 @@ def wrap(src: str, forms: bool) -> str:
     return (
         f"<!doctype html>\n<html{attrs}>\n<head>\n<meta charset=\"utf-8\">\n"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n"
-        f"{head.strip()}\n</head>\n<body>\n<header{body.rstrip()}\n</body>\n</html>\n"
+        f"{ICONS}{head.strip()}\n</head>\n<body>\n<header{body.rstrip()}\n</body>\n</html>\n"
     )
 
 

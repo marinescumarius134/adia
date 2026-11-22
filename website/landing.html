@@ -67,10 +67,19 @@ a { color: var(--accent); }
 /* top bar */
 .top { display: flex; align-items: center; justify-content: space-between; padding-block: 18px; }
 .mark { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
-.mark i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px 4px var(--glow); }
+.logo { width: 34px; height: auto; flex: none; color: var(--fg); overflow: visible; }
+.logo-glass { fill: var(--line); }
+.logo-sun { fill: #f4a259; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .logo-sun { fill: #e8893a; } }
+:root[data-theme="light"] .logo-sun { fill: #e8893a; }
 .lang { display: flex; border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px; }
 .lang button { font: 600 0.85rem var(--font-mono); letter-spacing: 0.06em; color: var(--fg-2); background: none; border: 0; min-width: 44px; min-height: 36px; border-radius: 999px; cursor: pointer; }
 .lang button[aria-pressed="true"] { background: var(--panel); color: var(--fg); }
+.top { gap: 14px; }
+.nav { display: flex; align-items: center; gap: 16px; }
+.nav-air { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg-2); font-weight: 600; font-size: 0.95rem; line-height: 1.2; text-align: right; text-wrap: balance; text-decoration: none; }
+.nav-air:hover { color: var(--fg); }
+@media (max-width: 380px) { .nav { gap: 10px; } .nav-air { font-size: 0.85rem; } }
 
 /* hero */
 .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(28px, 5vw, 64px); align-items: center; padding-block: clamp(24px, 6vw, 72px) clamp(40px, 7vw, 88px); }
@@ -199,10 +208,13 @@ footer ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; color: var(--mut
 </style>
 
 <header class="top wrap">
-  <div class="mark"><i aria-hidden="true"></i>Adia</div>
-  <div class="lang" role="group" aria-label="Limba / Language">
-    <button type="button" id="lang-ro" data-lang="ro" aria-pressed="true">RO</button>
-    <button type="button" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
+  <div class="mark"><svg class="logo" viewBox="217 231 646 638" aria-hidden="true" focusable="false"><defs> <filter id="lg-glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="34"/></filter> <mask id="lg-moon"><circle cx="720" cy="484.2" r="60" fill="#fff"/><circle cx="748.8" cy="462.6" r="51.6" fill="#000"/></mask> </defs> <path d="M405 315 L255 269 L255 831 L405 785 Z" class="logo-glass"/> <g fill="none" stroke="currentColor" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"> <rect x="405" y="315" width="420" height="470" rx="22"/> <line x1="615" y1="315" x2="615" y2="785"/> <path d="M405 325 L255 269 L255 831 L405 775"/> </g> <circle cx="510" cy="484.2" r="84" class="logo-sun" opacity="0.55" filter="url(#lg-glow)"/> <circle cx="510" cy="484.2" r="56" class="logo-sun"/> <circle cx="720" cy="484.2" r="60" fill="currentColor" mask="url(#lg-moon)"/></svg>Adia</div>
+  <div class="nav">
+    <a class="nav-air" href="aer.html" data-air data-i18n="navAir">Aerul de lângă tine</a>
+    <div class="lang" role="group" aria-label="Limba / Language">
+      <button type="button" id="lang-ro" data-lang="ro" aria-pressed="true">RO</button>
+      <button type="button" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
+    </div>
   </div>
 </header>
 
@@ -217,7 +229,7 @@ footer ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; color: var(--mut
         <a class="btn" href="#join" data-i18n="cta">Anunță-mă când apare</a>
         <span class="tag" data-i18n="tag">Prototip în testare, iarna 2026–2027</span>
       </div>
-      <a class="live" id="live" href="aer.html" hidden><span class="ldot" id="live-dot" aria-hidden="true"></span><span id="live-text"></span></a>
+      <a class="live" id="live" href="aer.html" data-air hidden><span class="ldot" id="live-dot" aria-hidden="true"></span><span id="live-text"></span></a>
     </div>
 
     <figure class="device" id="device">
@@ -354,6 +366,7 @@ const CCBY_LINK = '<a href="https://creativecommons.org/licenses/by/4.0/" target
 const T = {
   ro: {
     pageTitle: "Adia",
+    navAir: "Aerul de lângă tine",
     kicker: "Pentru dormitoarele din București",
     h1a: "Geam deschis sau închis?",
     h1b: "Noaptea, răspunsul se schimbă de la o oră la alta.",
@@ -416,6 +429,7 @@ const T = {
   },
   en: {
     pageTitle: "Adia",
+    navAir: "Air near you",
     kicker: "For bedrooms in Bucharest",
     h1a: "Window open or shut?",
     h1b: "At night, the answer changes from hour to hour.",
@@ -688,7 +702,10 @@ function liveStrip() {
   let i = st[0].pm25.length - 1; while (i >= 0 && at(i) == null) i--;
   if (i < 0) return;
   const start = Date.parse(AIR.start) + i * 3600e3;
-  if (!isFinite(start) || Date.now() - (start + 3600e3) > 5 * 3600e3) return;   // older than 5 h: say nothing
+  // The strip names the hour it shows. Up to 8 h old it is still shown: the same limit as the air page (DEAD_H in
+  // aer-app.html), past which that page gives no advice, so the two never disagree. Older: say nothing (the header
+  // link to the air page stays).
+  if (!isFinite(start) || Date.now() - (start + 3600e3) > 8 * 3600e3) return;
   const v = at(i), [good, smog] = AIR.limits.pm25, L = T[lang].live;
   if (!isFinite(v)) return;
   const [word, colour] = v > smog ? [L.bad, "var(--smog)"] : v > good ? [L.warn, "var(--warn)"] : [L.good, "var(--good)"];
@@ -716,6 +733,8 @@ function setLang(l, save) {
   $("site-line").innerHTML = AC.siteLine(l);
   showMoment(moment, false);
   drawCo2(); drawNights(); liveStrip();
+  // links to the air page carry the language, so it opens in the same one even if storage is blocked
+  document.querySelectorAll("a[data-air]").forEach(a => a.setAttribute("href", "aer.html#" + l));
   AC.carry();   // keeps ?m= and ?src= on the links to our other pages
   for (const id of ["msg", "price-msg"]) if ($(id).dataset.key) $(id).textContent = T[l][$(id).dataset.key];
   if (save) {

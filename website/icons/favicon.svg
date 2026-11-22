@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="180 190 720 720" width="720" height="720">
+<title>Adia</title>
+<defs><radialGradient id="bg" cx="0.5" cy="0.42" r="0.75"><stop offset="0" stop-color="#161d33"/><stop offset="1" stop-color="#0e1220"/></radialGradient></defs>
+<rect x="180" y="190" width="720" height="720" rx="160" fill="url(#bg)"/>
+<defs>
+  <filter id="a-glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="34"/></filter>
+  <mask id="a-moon"><circle cx="720" cy="484.2" r="60" fill="#fff"/><circle cx="748.8" cy="462.6" r="51.6" fill="#000"/></mask>
+</defs>
+<path d="M405 315 L255 269 L255 831 L405 785 Z" fill="#2a3456"/>
+<g fill="none" stroke="#eef1f6" stroke-width="34" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="405" y="315" width="420" height="470" rx="22"/>
+  <line x1="615" y1="315" x2="615" y2="785"/>
+  <path d="M405 325 L255 269 L255 831 L405 775"/>
+</g>
+<circle cx="510" cy="484.2" r="84" fill="#f4a259" opacity="0.55" filter="url(#a-glow)"/>
+<circle cx="510" cy="484.2" r="56" fill="#f4a259"/>
+<circle cx="720" cy="484.2" r="60" fill="#eef1f6" mask="url(#a-moon)"/>
+</svg>
