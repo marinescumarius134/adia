@@ -329,7 +329,7 @@ footer ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; color: var(--mut
           </div>
         </fieldset>
         <fieldset>
-          <label class="check" for="alerta"><input type="checkbox" id="alerta" name="alerta" value="da"><span data-i18n="alertOpt">Trimite-mi și un e-mail în serile în care se anunță smog</span></label>
+          <label class="check" for="alerta"><input type="checkbox" id="alerta" name="alerta" value="da"><span data-i18n="alertOpt">Trimite-mi și alertele de smog, când pornesc</span></label>
         </fieldset>
         <label class="consent" for="consent"><input type="checkbox" id="consent" name="consent" value="da"><span data-i18n-html="consent">Sunt de acord să primesc e-mailuri de la Adia.</span></label>
         <div><button class="btn" type="submit" id="submit" data-i18n="submit">Anunță-mă</button></div>
@@ -412,13 +412,13 @@ const T = {
     fact1: "Prețul nu e stabilit încă.",
     fact2: "Se alimentează prin USB și folosește Wi-Fi-ul de acasă ca să afle cum e aerul afară.",
     fact3: "Fără aplicație: sfatul apare pe ecranul de pe noptieră.",
-    alertOpt: "Trimite-mi și un e-mail în serile în care se anunță smog",
-    consent: 'Sunt de acord să primesc e-mailuri de la Adia: vestea lansării, ocazional câteva întrebări despre test și, dacă am bifat mai sus, alertele de smog. Mai întâi primesc un e-mail de confirmare și mă pot dezabona oricând. <a href="confidentialitate.html">Cum folosim datele</a>',
+    alertOpt: "Trimite-mi și alertele de smog, când pornesc",
+    consent: 'Sunt de acord să primesc e-mailuri de la Adia: vestea lansării, ocazional câteva întrebări despre test și, dacă am bifat mai sus, alertele de smog. Primul e-mail îmi cere să-mi confirm adresa și mă pot dezabona oricând. <a href="confidentialitate.html">Cum folosim datele</a>',
     submit: "Anunță-mă",
     errEmail: "Introdu o adresă de e-mail validă, de exemplu nume@exemplu.ro.",
     errConsent: "Bifează acordul, ca să-ți putem trimite e-mailuri.",
     preview: "Previzualizare: formularul nu trimite nimic aici. Funcționează pe site-ul publicat.",
-    thanks: "Aproape gata: ți-am trimis un e-mail. Deschide-l și apasă pe linkul de confirmare ca să intri pe listă.",
+    thanks: "Mulțumim, ți-am păstrat adresa. Primul nostru e-mail îți va cere s-o confirmi; până atunci nu-ți trimitem nimic altceva.",
     failed: "Nu am putut trimite formularul. Încearcă din nou peste un minut.",
     priceQ: "O ultimă întrebare, opțională: cât ai fi dispus să plătești pentru un astfel de dispozitiv?",
     p1: "sub 200 lei", p2: "200–350 lei", p3: "350–500 lei", p4: "peste 500 lei", p5: "Nu știu încă",
@@ -476,13 +476,13 @@ const T = {
     fact1: "The price isn't set yet.",
     fact2: "It runs on USB power and uses your home Wi-Fi to check the air outside.",
     fact3: "No app: the advice appears right on the screen by your bed.",
-    alertOpt: "Also email me on evenings when smog is expected",
-    consent: 'I agree to receive emails from Adia: launch news, occasional questions about the test and, if ticked above, smog alerts. I will receive a confirmation email first and can unsubscribe at any time. <a href="confidentialitate.html#en">How we use your data</a>',
+    alertOpt: "Also send me the smog alerts, once they start",
+    consent: 'I agree to receive emails from Adia: launch news, occasional questions about the test and, if ticked above, smog alerts. The first email asks me to confirm my address, and I can unsubscribe at any time. <a href="confidentialitate.html#en">How we use your data</a>',
     submit: "Keep me posted",
     errEmail: "Enter a valid email address, like name@example.com.",
     errConsent: "Please tick the consent box so we can email you.",
     preview: "Preview: this form doesn't send anything here. It works on the published site.",
-    thanks: "Almost done: we've sent you an email. Open it and click the confirmation link to join the list.",
+    thanks: "Thanks, we've saved your address. Our first email will ask you to confirm it; until then we won't send you anything else.",
     failed: "Something went wrong and the form wasn't sent. Please try again in a minute.",
     priceQ: "One last question, optional: how much would you pay for a device like this?",
     p1: "under 200 lei", p2: "200–350 lei", p3: "350–500 lei", p4: "over 500 lei", p5: "Not sure yet",

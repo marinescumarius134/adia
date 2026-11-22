@@ -203,7 +203,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
 
   <section class="card alert" aria-labelledby="alert-h">
     <h2 id="alert-h" data-i18n="alertTitle">Vrei un e-mail când se anunță smog la noapte?</h2>
-    <p class="note" data-i18n="alertSub">Îl trimitem seara, de obicei în jurul orei 18, doar când prognoza arată smog pentru noaptea care urmează. Cel mult unul pe zi.</p>
+    <p class="note" data-i18n="alertSub">Încă nu trimitem alertele. Înscrie-te și le primești când pornesc: un e-mail seara, de obicei în jurul orei 18, doar când prognoza arată smog pentru noaptea care urmează. Cel mult unul pe zi.</p>
     <form id="alert-form" name="alerta" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
       <input type="hidden" name="form-name" value="alerta">
       <input type="hidden" name="varianta"><input type="hidden" name="sursa"><input type="hidden" name="limba"><input type="hidden" name="id">
@@ -211,7 +211,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
       <div class="row">
         <label class="vh" for="a-email" data-i18n="emailLabel">Adresa de e-mail</label>
         <input type="email" id="a-email" name="email" autocomplete="email" placeholder="nume@exemplu.ro" required>
-        <button class="btn" type="submit" id="a-submit" data-i18n="alertSubmit">Trimite-mi alertele</button>
+        <button class="btn" type="submit" id="a-submit" data-i18n="alertSubmit">Înscrie-mă</button>
       </div>
       <label class="check" for="a-lista"><input type="checkbox" id="a-lista" name="lista" value="da"><span data-i18n="alertAlso">Anunță-mă și când apare Adia</span></label>
       <label class="check" for="a-consent"><input type="checkbox" id="a-consent" name="consent" value="da"><span data-i18n-html="alertConsent">Sunt de acord să primesc e-mailuri de la Adia.</span></label>
@@ -331,13 +331,13 @@ const T = {
     chartAria: "{p}: în ultimele 24 de ore între {lo} și {hi} µg/m³. Prognoză pentru următoarele 36 de ore: cel mult {fmax} µg/m³, în jurul orei {fat}.",
     chartAriaNoFc: "{p}: în ultimele 24 de ore între {lo} și {hi} µg/m³. Fără prognoză.",
     alertTitle: "Vrei un e-mail când se anunță smog la noapte?",
-    alertSub: "Îl trimitem seara, de obicei în jurul orei 18, doar când prognoza arată smog pentru noaptea care urmează. Cel mult unul pe zi.",
+    alertSub: "Încă nu trimitem alertele. Înscrie-te și le primești când pornesc: un e-mail seara, de obicei în jurul orei 18, doar când prognoza arată smog pentru noaptea care urmează. Cel mult unul pe zi.",
     emailLabel: "Adresa de e-mail", emailPh: "nume@exemplu.ro",
-    alertSubmit: "Trimite-mi alertele", alertAlso: "Anunță-mă și când apare Adia",
-    alertConsent: 'Sunt de acord să primesc de la Adia alertele de smog și, dacă am bifat, vestea lansării. Mai întâi primesc un e-mail de confirmare și mă pot dezabona oricând. <a href="confidentialitate.html">Cum folosim datele</a>',
+    alertSubmit: "Înscrie-mă", alertAlso: "Anunță-mă și când apare Adia",
+    alertConsent: 'Sunt de acord să primesc de la Adia alertele de smog și, dacă am bifat, vestea lansării. Primul e-mail îmi cere să-mi confirm adresa și mă pot dezabona oricând. <a href="confidentialitate.html">Cum folosim datele</a>',
     errEmail: "Introdu o adresă de e-mail validă, de exemplu nume@exemplu.ro.", errConsent: "Bifează acordul, ca să-ți putem trimite e-mailuri.",
     preview: "Previzualizare: formularul nu trimite nimic aici. Funcționează pe site-ul publicat.",
-    thanks: "Aproape gata: ți-am trimis un e-mail. Deschide-l și apasă pe linkul de confirmare ca să primești alertele.",
+    thanks: "Mulțumim, ți-am păstrat adresa. Când pornesc alertele, primul e-mail îți va cere s-o confirmi.",
     failed: "Nu am putut trimite formularul. Încearcă din nou peste un minut.",
     mMore: "Toate detaliile și cifrele despre precizie →",
     mTitle: "Cum calculăm",
@@ -400,13 +400,13 @@ const T = {
     chartAria: "{p}: between {lo} and {hi} µg/m³ over the last 24 hours. Forecast for the next 36 hours: at most {fmax} µg/m³, around {fat}.",
     chartAriaNoFc: "{p}: between {lo} and {hi} µg/m³ over the last 24 hours. No forecast.",
     alertTitle: "Want an email when smog is on the way?",
-    alertSub: "We send it in the evening, usually around 18:00, and only when the forecast shows smog for the night ahead. Never more than one a day.",
+    alertSub: "We're not sending the alerts yet. Sign up and you'll get them once they start: one email in the evening, usually around 18:00, only when the forecast shows smog for the night ahead. Never more than one a day.",
     emailLabel: "Email address", emailPh: "name@example.com",
-    alertSubmit: "Send me the alerts", alertAlso: "Also tell me when Adia launches",
-    alertConsent: 'I agree to receive smog alerts from Adia and, if ticked, launch news. I will receive a confirmation email first and can unsubscribe at any time. <a href="confidentialitate.html#en">How we use your data</a>',
+    alertSubmit: "Sign me up", alertAlso: "Also tell me when Adia launches",
+    alertConsent: 'I agree to receive smog alerts from Adia and, if ticked, launch news. The first email asks me to confirm my address, and I can unsubscribe at any time. <a href="confidentialitate.html#en">How we use your data</a>',
     errEmail: "Enter a valid email address, like name@example.com.", errConsent: "Please tick the consent box so we can email you.",
     preview: "Preview: this form doesn't send anything here. It works on the published site.",
-    thanks: "Almost done: we've sent you an email. Open it and click the confirmation link to start getting the alerts.",
+    thanks: "Thanks, we've saved your address. When the alerts start, the first email will ask you to confirm it.",
     failed: "Something went wrong and the form wasn't sent. Please try again in a minute.",
     mMore: "All the details and accuracy figures →",
     mTitle: "How we calculate",
