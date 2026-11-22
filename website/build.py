@@ -15,7 +15,9 @@ Without DATA_URL (on your own computer) the local data/air.json is copied instea
 """
 
 import argparse
+import html
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -54,13 +56,31 @@ HEADERS = """/*
 """
 
 
-def wrap(src: str, forms: bool) -> str:
+def share_tags(head: str, page: str) -> str:
+    """Link-preview tags (WhatsApp, Facebook, Instagram DMs, LinkedIn), from the page's own <title> and description.
+    Netlify sets URL during its builds; without it (local builds) the Netlify address is used."""
+    base = os.environ.get("URL", "").rstrip("/") or "https://adia-home.netlify.app"
+    title = re.search(r"<title>(.*?)</title>", head, re.S)
+    desc = re.search(r'<meta name="description" content="([^"]*)"', head)
+    path = "" if page == "index.html" else page
+    tags = [("og:type", "website"), ("og:site_name", "Adia"), ("og:locale", "ro_RO"), ("og:locale:alternate", "en_GB"),
+            ("og:url", f"{base}/{path}"), ("og:image", f"{base}/icons/share.jpg"), ("og:image:width", "1200"),
+            ("og:image:height", "630"), ("og:image:alt", "Adia: geam deschis sau închis? / Window open or shut?")]
+    if title:
+        tags.insert(0, ("og:title", html.unescape(title.group(1).strip())))
+    if desc:
+        tags.insert(1, ("og:description", html.unescape(desc.group(1))))
+    out = "".join(f'<meta property="{k}" content="{html.escape(v, quote=True)}">\n' for k, v in tags)
+    return out + '<meta name="twitter:card" content="summary_large_image">\n'
+
+
+def wrap(src: str, forms: bool, page: str = "index.html") -> str:
     head, body = src.split("<header", 1)
     attrs = ' lang="ro"' + (' data-forms="netlify"' if forms else "")
     return (
         f"<!doctype html>\n<html{attrs}>\n<head>\n<meta charset=\"utf-8\">\n"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n"
-        f"{ICONS}{head.strip()}\n</head>\n<body>\n<header{body.rstrip()}\n</body>\n</html>\n"
+        f"{ICONS}{share_tags(head, page)}{head.strip()}\n</head>\n<body>\n<header{body.rstrip()}\n</body>\n</html>\n"
     )
 
 
@@ -68,7 +88,7 @@ def site(out: Path, preview: bool = False) -> None:
     out.mkdir(parents=True, exist_ok=True)
     same = out.resolve() == HERE.resolve()
     for src, dst in PAGES.items():
-        (out / dst).write_text(wrap((HERE / src).read_text(encoding="utf-8"), forms=not (same or preview)), encoding="utf-8")
+        (out / dst).write_text(wrap((HERE / src).read_text(encoding="utf-8"), forms=not (same or preview), page=dst), encoding="utf-8")
         print("wrote", out / dst)
     if same:
         return

@@ -1,4 +1,4 @@
-<title>Aerul de lângă tine</title>
+<title>Aerul de lângă tine · Adia</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Aerul de afară de lângă tine, acum și la noapte: când să aerisești și când să ții geamul închis. Pentru București.">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -58,6 +58,8 @@ a { color: var(--accent); }
 .app { display: grid; gap: 16px; padding-block: 8px 48px; }
 .place { display: grid; gap: 12px; padding-block: 8px 4px; }
 .place h1 { font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 800; }
+.intro { color: var(--fg-2); max-width: 40rem; }
+.intro a { color: var(--accent); font-weight: 600; }
 .pick { display: flex; flex-wrap: wrap; gap: 8px; }
 .pick button, .pick select { font: 500 1rem var(--font-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; min-height: 44px; padding: 8px 14px; cursor: pointer; max-width: 100%; }
 .where { font-size: 0.95rem; color: var(--fg-2); min-height: 1.5em; }
@@ -108,6 +110,8 @@ a { color: var(--accent); }
 
 .bedroom { border-style: dashed; border-color: var(--line-strong); }
 .bedroom h2 { font-size: clamp(1.3rem, 3.6vw, 1.7rem); }
+.bedroom .pitch { font-weight: 600; }
+.bedroom .btn { justify-self: start; }
 .opts { display: grid; gap: 12px; }
 .opt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .opt > span { min-width: 10em; color: var(--fg-2); }
@@ -171,6 +175,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
 <main class="wrap app">
   <section class="place">
     <h1 data-i18n="title">Aerul de lângă tine</h1>
+    <p class="intro" data-i18n-html="intro">Dacă e bine să deschizi geamul acum și cum arată noaptea, după stațiile oficiale din București. Gratuit, de la <a href="index.html#ro">Adia</a>, ecranul de noptieră care îți spune când să aerisești.</p>
     <div class="pick">
       <button type="button" id="locate" data-i18n="locate">Folosește locația mea</button>
       <label class="vh" for="spot" data-i18n="spotLabel">Zona</label>
@@ -236,13 +241,14 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
     <div class="result" aria-live="polite"><b class="num" id="co2">≈ 2.400 ppm</b><span id="co2-say"></span></div>
     <div class="co2scale" id="co2-scale"></div>
     <p class="note" data-i18n="bedNote">Calcul estimativ pentru 8 ore de somn cu geamul închis, nu o măsurătoare. Fiecare cameră e diferită; în camerele mai etanșe valoarea e mai mare.</p>
-    <a class="btn" href="index.html#join" data-i18n="bedCta">Adia îți arată cât CO₂ e de fapt în cameră. Anunță-mă când apare</a>
+    <p class="pitch" data-i18n="bedPitch">Adia măsoară CO₂ real din camera ta, toată noaptea, și îți spune când e timpul să aerisești.</p>
+    <a class="btn" href="index.html#join" data-i18n="bedCta">Anunță-mă când apare</a>
   </section>
 
   <details class="method">
     <summary data-i18n="mTitle">Cum calculăm</summary>
     <ul id="method"></ul>
-    <p class="more"><a href="metoda.html" data-i18n="mMore">Toate detaliile și cifrele despre precizie →</a></p>
+    <p class="more"><a href="metoda.html" data-i18n="mMore">Toate detaliile și cifrele despre precizie →</a></p>
   </details>
 </main>
 
@@ -275,13 +281,15 @@ const DEAD_H = 8;        // no advice when it is older than this
 const T = {
   ro: {
     pageTitle: "Aerul de lângă tine · Adia",
+    intro: `Dacă e bine să deschizi geamul acum și cum arată noaptea, după stațiile oficiale din București. Gratuit, de la <a href="index.html#ro">Adia</a>, ecranul de noptieră care îți spune când să aerisești.`,
     title: "Aerul de lângă tine", locate: "Folosește locația mea", spotLabel: "Zona", nowLabel: "Afară, acum",
     tonightLabel: "La noapte", chartTitle: "Ultimele 24 de ore și următoarele 36",
     stTitle: "Stațiile oficiale cele mai apropiate", stTitle1: "Stația oficială cea mai apropiată",
     bedLabel: "Înăuntru", bedTitle: "Aerul de afară e doar jumătate din poveste. Ce respiri în dormitor?",
     optPeople: "Câți dormiți în cameră", optRoom: "Mărimea camerei", optDoor: "Ușa camerei noaptea", doorShut: "închisă", doorOpen: "deschisă",
     bedNote: "Calcul estimativ pentru 8 ore de somn cu geamul închis, nu o măsurătoare. Fiecare cameră e diferită; în camerele mai etanșe valoarea e mai mare.",
-    bedCta: "Adia îți arată cât CO₂ e de fapt în cameră. Anunță-mă când apare",
+    bedPitch: "Adia măsoară CO₂ real din camera ta, toată noaptea, și îți spune când e timpul să aerisești.",
+    bedCta: "Anunță-mă când apare",
     fcNote: "Prognoza poate greși, mai ales pentru orele mai îndepărtate. Mai verifică o dată seara.",
     credit: 'Date: stațiile Rețelei Naționale de Monitorizare a Calității Aerului (ANPM), prin <a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">Agenția Europeană de Mediu</a>, licență <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>; valori provizorii, încă neverificate de rețea. Prognoză: Institutul Meteorologic Finlandez, modelul <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> (licență CC BY 4.0). Ajustăm prognoza după stațiile din zonă.',
     privacy: "Locația ta rămâne în telefon: pagina descarcă datele pentru tot orașul și alege singură punctul cel mai apropiat.",
@@ -331,7 +339,7 @@ const T = {
     preview: "Previzualizare: formularul nu trimite nimic aici. Funcționează pe site-ul publicat.",
     thanks: "Aproape gata: ți-am trimis un e-mail. Deschide-l și apasă pe linkul de confirmare ca să primești alertele.",
     failed: "Nu am putut trimite formularul. Încearcă din nou peste un minut.",
-    mMore: "Toate detaliile și cifrele despre precizie →",
+    mMore: "Toate detaliile și cifrele despre precizie →",
     mTitle: "Cum calculăm",
     method: [
       "Valoarea de lângă tine e o medie a stațiilor oficiale din zonă, în care stațiile mai apropiate contează mai mult. Într-un test de o lună, eroarea tipică a fost de circa 4 µg/m³ în zonele bine acoperite de stații; la marginea orașului e mai mare.",
@@ -343,13 +351,15 @@ const T = {
   },
   en: {
     pageTitle: "The air near you · Adia",
+    intro: `Whether it's a good time to open the window, and what tonight looks like, from Bucharest's official stations. Free, from <a href="index.html#en">Adia</a>, the bedside screen that tells you when to air your room.`,
     title: "The air near you", locate: "Use my location", spotLabel: "Area", nowLabel: "Outside, now",
     tonightLabel: "Tonight", chartTitle: "The last 24 hours and the next 36",
     stTitle: "Nearest official stations", stTitle1: "Nearest official station",
     bedLabel: "Inside", bedTitle: "Outdoor air is only half the story. What are you breathing in the bedroom?",
     optPeople: "People sleeping in the room", optRoom: "Room size", optDoor: "Bedroom door at night", doorShut: "shut", doorOpen: "open",
     bedNote: "An estimate for 8 hours of sleep with the window shut, not a measurement. Every room is different; in better-sealed rooms the value is higher.",
-    bedCta: "Adia shows the real CO₂ in your room. Keep me posted",
+    bedPitch: "Adia measures the real CO₂ in your room all night, and tells you when it's time to air it.",
+    bedCta: "Keep me posted",
     fcNote: "Forecasts can be off, especially further ahead. Check again in the evening.",
     credit: 'Data: stations of Romania\'s National Air Quality Monitoring Network (ANPM), through the <a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">European Environment Agency</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a> licence; provisional values, not yet checked by the network. Forecast: Finnish Meteorological Institute, <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> model (CC BY 4.0 licence). We adjust the forecast to the local stations.',
     privacy: "Your location stays on your phone: the page downloads the data for the whole city and picks the nearest point itself.",
@@ -398,7 +408,7 @@ const T = {
     preview: "Preview: this form doesn't send anything here. It works on the published site.",
     thanks: "Almost done: we've sent you an email. Open it and click the confirmation link to start getting the alerts.",
     failed: "Something went wrong and the form wasn't sent. Please try again in a minute.",
-    mMore: "All the details and accuracy figures →",
+    mMore: "All the details and accuracy figures →",
     mTitle: "How we calculate",
     method: [
       "The value near you is an average of the official stations in the area, with closer stations counting more. In a month-long test, the typical error was about 4 µg/m³ in areas well covered by stations; it is larger at the edge of the city.",

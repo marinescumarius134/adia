@@ -115,6 +115,7 @@ const T = {
       ]],
     ],
     todo: "Atenție: numele administratorului și adresa de contact nu sunt încă completate (în site.js).",
+    todoContact: "Atenție: adresa de contact nu e încă completată (în site.js).",
   },
   en: {
     pageTitle: "Privacy · Adia",
@@ -152,6 +153,7 @@ const T = {
       ]],
     ],
     todo: "Note: the operator's name and contact address haven't been filled in yet (in site.js).",
+    todoContact: "Note: the contact address hasn't been filled in yet (in site.js).",
   },
 };
 
@@ -165,7 +167,7 @@ function render() {
   const mail = S.contact && AC.emailOk(S.contact) ? `<a href="mailto:${esc(S.contact)}">${esc(S.contact)}</a>` : L.missing;
   $("content").innerHTML =
     `<div><h1>${esc(L.title)}</h1><p class="updated"><time datetime="${UPDATED}">${esc(L.updated)}</time></p></div>` +
-    (S.operator && S.contact ? "" : `<p class="box todo" role="note">${esc(L.todo)}</p>`) +
+    (S.operator && S.contact ? "" : `<p class="box todo" role="note">${esc(S.operator ? L.todoContact : L.todo)}</p>`) +
     `<section class="box">${L.who(op, mail)}</section>` +
     L.s.map(([h, parts], i) => `<section aria-labelledby="s${i}"><h2 id="s${i}">${esc(h)}</h2>${parts.join("")}</section>`).join("");
   labelCells();

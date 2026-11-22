@@ -2,7 +2,7 @@
 
 /* ---- Who runs the site. Shown in every footer and in the privacy notice. Fill in before going public. ---- */
 window.SITE = {
-  operator: "",   // the person (or company) that runs the site, e.g. "Ion Popescu"
+  operator: "Marius-Daniel Marinescu",   // the person (or company) that runs the site
   contact: "",    // a public contact email; best a dedicated address, not your personal one
 };
 

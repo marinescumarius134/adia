@@ -1,4 +1,4 @@
-<title>Adia</title>
+<title>Adia · Când să aerisești dormitorul</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Adia îți spune când să aerisești dormitorul și când e mai bine să ții geamul închis din cauza smogului. Pentru dormitoarele din București.">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -51,11 +51,13 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-.live { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--panel); color: var(--fg); text-decoration: none; font-size: 0.95rem; max-width: 100%; }
-.live:hover { border-color: var(--fg-2); }
-.live .ldot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-.live b { font-family: var(--font-mono); font-weight: 600; }
-.live .go { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.btn.air { display: inline-flex; align-items: center; gap: 10px; background: var(--fg); color: var(--bg); text-align: left; }
+.btn.air .air-txt { display: grid; gap: 2px; }
+.btn.air small { font: 500 0.82rem var(--font-body); opacity: 0.82; }
+.btn.air .nw { white-space: nowrap; }
+.btn.air .ldot { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 30%, transparent); }
+.hero .tag { margin-top: 16px; }
+@media (max-width: 560px) { .cta-row .btn { flex: 1 1 100%; justify-content: center; text-align: center; } .btn.air .air-txt { justify-items: center; } }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.55; }
 .wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; line-height: 1.15; }
@@ -77,9 +79,6 @@ a { color: var(--accent); }
 .lang button[aria-pressed="true"] { background: var(--panel); color: var(--fg); }
 .top { gap: 14px; }
 .nav { display: flex; align-items: center; gap: 16px; }
-.nav-air { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg-2); font-weight: 600; font-size: 0.95rem; line-height: 1.2; text-align: right; text-wrap: balance; text-decoration: none; }
-.nav-air:hover { color: var(--fg); }
-@media (max-width: 380px) { .nav { gap: 10px; } .nav-air { font-size: 0.85rem; } }
 
 /* hero */
 .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(28px, 5vw, 64px); align-items: center; padding-block: clamp(24px, 6vw, 72px) clamp(40px, 7vw, 88px); }
@@ -99,11 +98,17 @@ a { color: var(--accent); }
 .device::before { content: ""; position: absolute; inset: -10% 0 18% 0; background: radial-gradient(closest-side, var(--glow), transparent); z-index: 0; pointer-events: none; }
 .bezel { position: relative; z-index: 1; width: 100%; max-width: 420px; background: var(--bezel); border: 1px solid var(--bezel-edge); border-radius: 22px; padding: 18px 18px 26px; box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.6); }
 .bezel::after { content: ""; position: absolute; top: -5px; right: 46px; width: 34px; height: 5px; border-radius: 3px 3px 0 0; background: var(--bezel-edge); }
-.screen { container-type: inline-size; aspect-ratio: 296 / 128; background: var(--paper); color: var(--paper-ink); border-radius: 4px; padding: 4.5cqw 5.5cqw; font-family: var(--font-mono); display: grid; grid-template-rows: auto auto 1fr auto; overflow: hidden; transition: filter 0.12s; }
+/* the screen's own padding is in % of its width: cqw there would measure the page (a box can't use itself as its
+   container), which on a wide window pushed the bottom line out of the screen */
+.screen { container-type: inline-size; aspect-ratio: 296 / 128; background: var(--paper); color: var(--paper-ink); border-radius: 4px; padding: 4.5% 5.5%; font-family: var(--font-mono); display: grid; grid-template-rows: auto auto 1fr auto; overflow: hidden; transition: filter 0.12s; }
 .screen.flash { filter: invert(1); }
 .s-top { display: flex; justify-content: space-between; font-size: 5.2cqw; font-weight: 600; }
 .s-top span:last-child { font-weight: 400; color: var(--paper-dim); }
 .s-label { font-size: 4.2cqw; color: var(--paper-dim); margin-top: 2.5cqw; min-height: 1em; }
+/* fixed rows, so an empty label (evening and bedtime screens) takes no room and the big line stays in the middle row;
+   on 320–360 px phones that room is what the bedtime screen's last line needs */
+.s-top { grid-row: 1; } .s-label { grid-row: 2; } .s-big { grid-row: 3; } .s-small { grid-row: 4; }
+.s-label:empty { display: none; }
 .s-big { font-family: var(--font-display); font-weight: 800; font-size: 9.4cqw; line-height: 1.05; align-self: center; letter-spacing: -0.01em; }
 .s-small { font-size: 4.3cqw; line-height: 1.3; }
 .moments { position: relative; z-index: 1; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
@@ -162,6 +167,9 @@ sup a { text-decoration: none; display: inline-block; min-width: 24px; min-heigh
 .steps .n { font: 600 0.85rem var(--font-mono); color: var(--accent); }
 .steps h3 { font-size: 1.2rem; font-weight: 700; }
 .steps p { color: var(--fg-2); }
+/* in-text links to the air page, where a reader wonders "and in my area?" */
+.go-air { color: var(--accent); font-weight: 600; text-decoration: none; justify-self: start; }
+.go-air:hover { text-decoration: underline; }
 
 /* waitlist */
 .join { padding-block: clamp(40px, 7vw, 80px); border-top: 1px solid var(--line); }
@@ -210,7 +218,6 @@ footer ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; color: var(--mut
 <header class="top wrap">
   <div class="mark"><svg class="logo" viewBox="217 231 646 638" aria-hidden="true" focusable="false"><defs> <filter id="lg-glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="34"/></filter> <mask id="lg-moon"><circle cx="720" cy="484.2" r="60" fill="#fff"/><circle cx="748.8" cy="462.6" r="51.6" fill="#000"/></mask> </defs> <path d="M405 315 L255 269 L255 831 L405 785 Z" class="logo-glass"/> <g fill="none" stroke="currentColor" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"> <rect x="405" y="315" width="420" height="470" rx="22"/> <line x1="615" y1="315" x2="615" y2="785"/> <path d="M405 325 L255 269 L255 831 L405 775"/> </g> <circle cx="510" cy="484.2" r="84" class="logo-sun" opacity="0.55" filter="url(#lg-glow)"/> <circle cx="510" cy="484.2" r="56" class="logo-sun"/> <circle cx="720" cy="484.2" r="60" fill="currentColor" mask="url(#lg-moon)"/></svg>Adia</div>
   <div class="nav">
-    <a class="nav-air" href="aer.html" data-air data-i18n="navAir">Aerul de lângă tine</a>
     <div class="lang" role="group" aria-label="Limba / Language">
       <button type="button" id="lang-ro" data-lang="ro" aria-pressed="true">RO</button>
       <button type="button" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
@@ -224,12 +231,12 @@ footer ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; color: var(--mut
     <div>
       <div class="kicker" data-i18n="kicker">Pentru dormitoarele din București</div>
       <h1><span class="l1" data-i18n="h1a">Geam deschis sau închis?</span> <span class="l2" data-i18n="h1b">Noaptea, răspunsul se schimbă de la o oră la alta.</span></h1>
-      <p class="lead" data-i18n="lead">Adia stă pe noptieră și îți spune când să aerisești dormitorul și când să ții geamul închis din cauza smogului de afară.</p>
+      <p class="lead" data-i18n="lead">Adia e un ecran mic pentru noptieră. Îți spune când să aerisești dormitorul și când să ții geamul închis din cauza smogului de afară.</p>
       <div class="cta-row">
         <a class="btn" href="#join" data-i18n="cta">Anunță-mă când apare</a>
-        <span class="tag" data-i18n="tag">Prototip în testare, iarna 2026–2027</span>
+        <a class="btn air" id="live" href="aer.html" data-air><span class="ldot" id="live-dot" aria-hidden="true" hidden></span><span class="air-txt"><span data-i18n="airBtn">Verifică acum aerul de lângă tine</span><small id="live-text" hidden></small></span><span aria-hidden="true">→</span></a>
       </div>
-      <a class="live" id="live" href="aer.html" data-air hidden><span class="ldot" id="live-dot" aria-hidden="true"></span><span id="live-text"></span></a>
+      <p class="tag" data-i18n="tag">Prototip în testare, iarna 2026–2027</p>
     </div>
 
     <figure class="device" id="device">
@@ -274,6 +281,7 @@ footer ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; color: var(--mut
         </div>
         <p class="note small" data-i18n="outDef">Smog înseamnă aici peste 25 µg/m³ de particule fine (PM2.5), ca mediană a celor 23 de stații oficiale din București.</p>
         <p class="note" data-i18n-html="outNote">Cinci nopți la rând, între 8 și 13 noiembrie, smogul a durat aproape toată noaptea. Între 21:00 și 02:00, concentrația de particule fine a fost în medie cu 40% mai mare decât între 10:00 și 17:00.<sup><a href="#src-2">2</a></sup></p>
+        <a class="go-air" href="aer.html" data-air data-i18n="outLink">Vezi cum arată diseară în zona ta →</a>
       </article>
     </div>
 
@@ -287,7 +295,7 @@ footer ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; color: var(--mut
     <h2 id="how-title" data-i18n="howTitle">Cum funcționează</h2>
     <ol class="steps">
       <li><span class="n" aria-hidden="true">1</span><h3 data-i18n="s1t">Măsoară</h3><p data-i18n="s1d">CO₂, temperatura și umiditatea din dormitor, în fiecare minut.</p></li>
-      <li><span class="n" aria-hidden="true">2</span><h3 data-i18n="s2t">Verifică aerul de afară</h3><p data-i18n="s2d">Aerul din zona ta, estimat din stațiile oficiale din București.</p></li>
+      <li><span class="n" aria-hidden="true">2</span><h3 data-i18n="s2t">Verifică aerul de afară</h3><p data-i18n="s2d">Aerul din zona ta, estimat din stațiile oficiale din București.</p><a class="go-air" href="aer.html" data-air data-i18n="s2link">Partea asta funcționează deja: încearc-o →</a></li>
       <li><span class="n" aria-hidden="true">3</span><h3 data-i18n="s3t">Îți spune ce să faci</h3><p data-i18n="s3d">Direct pe ecran: seara, la culcare și dimineața. Fără aplicație. Noaptea nu emite lumină și nu face zgomot.</p></li>
     </ol>
   </section>
@@ -365,12 +373,12 @@ const EEA_LINK = '<a href="https://www.eea.europa.eu/en/legal-notice" target="_b
 const CCBY_LINK = '<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">';
 const T = {
   ro: {
-    pageTitle: "Adia",
-    navAir: "Aerul de lângă tine",
+    pageTitle: "Adia · Când să aerisești dormitorul",
+    airBtn: "Verifică acum aerul de lângă tine",
     kicker: "Pentru dormitoarele din București",
     h1a: "Geam deschis sau închis?",
     h1b: "Noaptea, răspunsul se schimbă de la o oră la alta.",
-    lead: "Adia stă pe noptieră și îți spune când să aerisești dormitorul și când să ții geamul închis din cauza smogului de afară.",
+    lead: "Adia e un ecran mic pentru noptieră. Îți spune când să aerisești dormitorul și când să ții geamul închis din cauza smogului de afară.",
     cta: "Anunță-mă când apare",
     tag: "Prototip în testare, iarna 2026–2027",
     m0: "Seara", m1: "La culcare", m2: "Dimineața", moments: "Momentele zilei",
@@ -395,6 +403,7 @@ const T = {
     howTitle: "Cum funcționează",
     s1t: "Măsoară", s1d: "CO₂, temperatura și umiditatea din dormitor, în fiecare minut.",
     s2t: "Verifică aerul de afară", s2d: "Aerul din zona ta, estimat din stațiile oficiale din București.",
+    s2link: "Partea asta funcționează deja: încearc-o →", outLink: "Vezi cum arată diseară în zona ta →",
     s3t: "Îți spune ce să faci", s3d: "Direct pe ecran: seara, la culcare și dimineața. Fără aplicație. Noaptea nu emite lumină și nu face zgomot.",
     joinTitle: "Vrei să afli printre primii când e gata?",
     joinSub: "În această iarnă testăm prototipul în câteva dormitoare. Nu se vinde încă. Dacă testul merge bine, vei afla printre primii.",
@@ -425,15 +434,15 @@ const T = {
     nightOf: (a, b) => `Noaptea de ${a} spre ${b}`, hSmog: n => `${n} ${n === 1 ? "oră" : "ore"} cu smog`, noSmog: "fără smog", peak: "maxim",
     allNight: "toată noaptea",
     months: ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"],
-    live: { good: "aer bun", warn: "aer moderat", bad: "smog", go: "Vezi aerul de lângă tine →" },
+    live: { good: "aer bun", warn: "aer moderat", bad: "smog" },
   },
   en: {
-    pageTitle: "Adia",
-    navAir: "Air near you",
+    pageTitle: "Adia · When to air your bedroom",
+    airBtn: "Check the air near you now",
     kicker: "For bedrooms in Bucharest",
     h1a: "Window open or shut?",
     h1b: "At night, the answer changes from hour to hour.",
-    lead: "Adia sits on your nightstand and tells you when to air the bedroom, and when to keep the window shut because of the smog outside.",
+    lead: "Adia is a small screen for your nightstand. It tells you when to air the bedroom, and when to keep the window shut because of the smog outside.",
     cta: "Keep me posted",
     tag: "Prototype in testing, winter 2026–2027",
     m0: "Evening", m1: "Bedtime", m2: "Morning", moments: "Times of day",
@@ -458,6 +467,7 @@ const T = {
     howTitle: "How it works",
     s1t: "Measures", s1d: "CO₂, temperature and humidity in the bedroom, every minute.",
     s2t: "Checks the air outside", s2d: "The air in your area, estimated from Bucharest's official stations.",
+    s2link: "This part already works: try it →", outLink: "See what tonight looks like in your area →",
     s3t: "Tells you what to do", s3d: "Right on its screen: in the evening, at bedtime and in the morning. No app needed. At night it gives off no light and makes no sound.",
     joinTitle: "Want to be among the first to know when it's ready?",
     joinSub: "We're testing the prototype in a few bedrooms this winter. It isn't for sale yet. If the test goes well, you'll hear from us first.",
@@ -468,7 +478,7 @@ const T = {
     fact3: "No app: the advice appears right on the screen by your bed.",
     alertOpt: "Also email me on evenings when smog is expected",
     consent: 'I agree to receive emails from Adia: launch news, occasional questions about the test and, if ticked above, smog alerts. I will receive a confirmation email first and can unsubscribe at any time. <a href="confidentialitate.html#en">How we use your data</a>',
-    submit: "Notify me",
+    submit: "Keep me posted",
     errEmail: "Enter a valid email address, like name@example.com.",
     errConsent: "Please tick the consent box so we can email you.",
     preview: "Preview: this form doesn't send anything here. It works on the published site.",
@@ -488,7 +498,7 @@ const T = {
     nightOf: (a, b) => `Night of ${a} to ${b}`, hSmog: n => `${n} ${n === 1 ? "hour" : "hours"} of smog`, noSmog: "no smog", peak: "peak",
     allNight: "all night",
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-    live: { good: "good air", warn: "moderate air", bad: "smog", go: "See the air near you →" },
+    live: { good: "good air", warn: "moderate air", bad: "smog" },
   },
 };
 
@@ -688,8 +698,9 @@ function km(a, b, c, d) {
   return 12742 * Math.asin(Math.sqrt(x));
 }
 function liveStrip() {
-  const box = $("live");
-  box.hidden = true;
+  // The "check the air" button is always there. With a recent reading it also shows it, with a coloured dot.
+  const dot = $("live-dot"), line = $("live-text");
+  dot.hidden = true; line.hidden = true;
   if (!AIR || !AIR.limits || !Array.isArray(AIR.stations)) return;
   const lat = 44.4268, lon = 26.1025;   // "București, centru" on the air page
   const st = AIR.stations.filter(s => s.area === "bucharest" && s.pm25);
@@ -702,17 +713,17 @@ function liveStrip() {
   let i = st[0].pm25.length - 1; while (i >= 0 && at(i) == null) i--;
   if (i < 0) return;
   const start = Date.parse(AIR.start) + i * 3600e3;
-  // The strip names the hour it shows. Up to 8 h old it is still shown: the same limit as the air page (DEAD_H in
-  // aer-app.html), past which that page gives no advice, so the two never disagree. Older: say nothing (the header
-  // link to the air page stays).
+  // The reading names its hour. Up to 8 h old it is shown: the same limit as the air page (DEAD_H in aer-app.html),
+  // past which that page gives no advice, so the two never disagree. Older: the button alone.
   if (!isFinite(start) || Date.now() - (start + 3600e3) > 8 * 3600e3) return;
   const v = at(i), [good, smog] = AIR.limits.pm25, L = T[lang].live;
   if (!isFinite(v)) return;
   const [word, colour] = v > smog ? [L.bad, "var(--smog)"] : v > good ? [L.warn, "var(--warn)"] : [L.good, "var(--good)"];
   const hm = t => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(t));
-  $("live-dot").style.background = colour;
-  $("live-text").innerHTML = `${lang === "ro" ? "București" : "Bucharest"}, ${hm(start)}–${hm(start + 3600e3)}: <strong>${word}</strong> · PM2.5 <b>${Math.round(v)} µg/m³</b> <span class="go">${L.go}</span>`;
-  box.hidden = false;
+  dot.style.background = colour; dot.hidden = false;
+  // the value stays on one line when the button wraps on a phone
+  line.innerHTML = `${lang === "ro" ? "București" : "Bucharest"}, ${hm(start)}–${hm(start + 3600e3)}: ${AC.esc(word)} · <span class="nw">PM2.5 ${Math.round(v)} µg/m³</span>`;
+  line.hidden = false;
 }
 fetch("data/air.json", { cache: "no-cache" })
   .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
