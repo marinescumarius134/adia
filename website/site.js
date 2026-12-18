@@ -14,6 +14,16 @@ window.AC = (() => {
   };
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  /* keep hyphenated words whole ("te-ar", "Wi-Fi-ul", "într-un"): a word joiner after the hyphen stops the
+     line break there. Tags, links and {placeholders} are left alone, and so are plain codes like "ro-RO". */
+  const NB = /(<[^>]*>|https?:\/\/[^\s"'<]+|\{[^}]*\})|([A-Za-zÀ-ɏ])-(?=[A-Za-zÀ-ɏ])/g;
+  const nbs = s => (/^[\w.-]*$/.test(s) ? s : s.replace(NB, (m, keep, ch) => keep || ch + "-⁠"));
+  function nobr(o) {
+    if (typeof o === "string") return nbs(o);
+    if (o && typeof o === "object") for (const k of Object.keys(o)) o[k] = nobr(o[k]);
+    return o;
+  }
+
   /* ---- message test: which headline brought this visitor (?m=...), and from where (?utm_source= or ?src=).
      Nothing is stored on the device for this (that would need consent): the two values travel in the links
      between our own pages instead (see carry()). ---- */
@@ -78,7 +88,7 @@ window.AC = (() => {
     const note = ro
       ? "Fără cookie-uri și fără urmărire. Site-ul păstrează în browserul tău doar limba și zona alese de tine; Netlify, furnizorul nostru de găzduire, păstrează jurnale tehnice obișnuite, pentru securitate."
       : "No cookies or tracking. The site saves only your language and area choice, in your browser; our host, Netlify, keeps standard technical logs for security.";
-    return `${note}<br>${who}${mail}${air}${ig} · <a href="metoda.html">${ro ? "Cum estimăm" : "How we estimate"}</a>`;
+    return nbs(`${note}<br>${who}${mail}${air}${ig} · <a href="metoda.html">${ro ? "Cum estimăm" : "How we estimate"}</a>`);
   }
 
   /* after the double opt-in link: Brevo sends people to ...?confirmat=1 */
@@ -111,5 +121,5 @@ window.AC = (() => {
     box.setAttribute("aria-label", L.aria(v, L.names[i].toLowerCase()));
   }
 
-  return { store, esc, variant, source, carry, stamp, post, live, emailOk, igUrl, igLinks, siteLine, confirmed, co2Level, co2Scale };
+  return { store, esc, nobr, variant, source, carry, stamp, post, live, emailOk, igUrl, igLinks, siteLine, confirmed, co2Level, co2Scale };
 })();

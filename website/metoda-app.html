@@ -25,6 +25,8 @@ p { margin: 0; }
 a { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .top { display: flex; align-items: center; justify-content: space-between; padding-block: 18px; }
+/* the header is as wide as on the home page, so the logo and RO/EN don't shift between pages */
+header.top.wrap { max-width: 1080px; }
 .mark { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; min-height: 40px; }
 .logo { width: 34px; height: auto; flex: none; color: var(--fg); overflow: visible; }
 .logo-glass { fill: var(--line); }
@@ -61,6 +63,15 @@ td { color: var(--fg); }
   .stack td.n { display: inline-block; padding-top: 2px; }
   .stack td.n::before { content: attr(data-label) ": "; color: var(--fg-2); font-size: 0.88rem; }
 }
+/* "On this page": the page is long, above all on a phone */
+.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px 12px; }
+.toc-h { font: 600 0.78rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); }
+.toc ol { margin: 6px 0 0; padding-left: 1.5em; columns: 2; column-gap: 32px; color: var(--muted); }
+.toc li { break-inside: avoid; padding: 3px 0; }
+.toc a { text-decoration: none; font-weight: 500; }
+.toc a:hover { text-decoration: underline; }
+section { scroll-margin-top: 12px; }
+@media (max-width: 640px) { .toc ol { columns: 1; } .toc li { padding: 0; } .toc a { display: block; padding: 7px 0; } }
 footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: grid; gap: 8px; font-size: 0.95rem; color: var(--fg-2); }
 </style>
 
@@ -88,7 +99,7 @@ const DBCL = '<a href="https://opendatacommons.org/licenses/dbcl/1-0/" target="_
 const T = {
   ro: {
     pageTitle: "Cum estimăm aerul · Adia",
-    back: "← Aerul de lângă tine",
+    back: "← Aerul de lângă tine", toc: "Pe această pagină",
     title: "Cum estimăm aerul",
     lead: "Pagina „Aerul de lângă tine” nu are senzori proprii. Folosește măsurătorile stațiilor oficiale și o prognoză publică, le verifică și le combină. Când datele oficiale întârzie, folosește în locul lor senzorii cetățenilor. Aici găsești tot ce facem și cât de precise sunt rezultatele.",
     s: [
@@ -173,7 +184,7 @@ const T = {
   },
   en: {
     pageTitle: "How we estimate the air · Adia",
-    back: "← The air near you",
+    back: "← The air near you", toc: "On this page",
     title: "How we estimate the air",
     lead: "The “air near you” page has no sensors of its own. It uses the official stations' measurements and a public forecast, checks them and combines them. When the official data is late, it uses citizen sensors instead. Here is everything we do, and how accurate it is.",
     s: [
@@ -306,6 +317,7 @@ function render() {
   const L = T[lang];
   $("content").innerHTML =
     `<div><a class="back" href="aer.html">${esc(L.back)}</a><h1>${esc(L.title)}</h1><p class="lead">${esc(L.lead)}</p></div>` +
+    `<nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">${esc(L.toc)}</p><ol>${L.s.map(([h], i) => `<li><a href="#s${i}">${esc(h)}</a></li>`).join("")}</ol></nav>` +
     L.s.map(([h, parts, id], i) => `<section${id ? ` id="${id}"` : ""} aria-labelledby="s${i}"><h2 id="s${i}">${esc(h)}</h2>${parts.map(p => (p.startsWith("{live:") ? live(p.slice(6, -1)) : p)).join("")}</section>`).join("");
   document.querySelectorAll(".stack table").forEach(t => {   // column names for the stacked phone layout
     const hs = [...t.querySelectorAll("thead th")].map(th => th.textContent);
@@ -316,6 +328,7 @@ function render() {
   if (target && (D || failed)) { target.scrollIntoView(); scrolled = true; }   // after the data, which changes the height above
 }
 
+AC.nobr(T);   // no line breaks inside "s-a", "într-o" and the like
 function setLang(l, save) {
   lang = l;
   document.documentElement.lang = l;
