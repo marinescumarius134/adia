@@ -194,6 +194,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .msg.err { color: var(--err); }
 .msg.ok { color: var(--fg); }
 .join-forms { display: grid; gap: 16px; min-width: 0; }
+.ig-box { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: clamp(18px, 3vw, 28px); display: grid; gap: 16px; }
 .facts-list { margin: 18px 0 0; padding-left: 1.1em; display: grid; gap: 6px; color: var(--fg-2); max-width: 32rem; }
 .check { display: flex; gap: 10px; align-items: center; font-size: 0.95rem; }
 .check input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); margin: 0; }
@@ -233,10 +234,13 @@ footer ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; color: var(--mut
       <h1><span class="l1" data-i18n="h1a">Geam deschis sau închis?</span> <span class="l2" data-i18n="h1b">Noaptea, răspunsul se schimbă de la o oră la alta.</span></h1>
       <p class="lead" data-i18n="lead">Adia e un ecran mic pentru noptieră. Îți spune când să aerisești dormitorul și când să ții geamul închis din cauza smogului de afară.</p>
       <div class="cta-row">
-        <a class="btn" href="#join" data-i18n="cta">Anunță-mă când apare</a>
+        <!-- FORMS OFF for now (18 Dec 2026): no sign-ups, contact through Instagram. To bring them back, see
+     "Forms and privacy page" in TODO.md.
+        <a class="btn" href="#join" data-i18n="cta">Anunță-mă când apare</a> -->
+        <a class="btn" data-ig rel="noopener" data-i18n="igBtn">Urmărește Adia pe Instagram</a>
         <a class="btn air" id="live" href="aer.html" data-air><span class="ldot" id="live-dot" aria-hidden="true" hidden></span><span class="air-txt"><span data-i18n="airBtn">Verifică acum aerul de lângă tine</span><small id="live-text" hidden></small></span><span aria-hidden="true">→</span></a>
       </div>
-      <p class="tag" data-i18n="tag">Prototip în testare, iarna 2026–2027</p>
+      <p class="tag" data-i18n="tag">Prototip în dezvoltare</p>
     </div>
 
     <figure class="device" id="device">
@@ -287,7 +291,8 @@ footer ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; color: var(--mut
 
     <div class="punch">
       <p><span data-i18n="punchA">Deschizi geamul și intră smogul. Îl ții închis și respiri același aer toată noaptea.</span><span data-i18n="punchB">Adia urmărește aerul din cameră și pe cel de afară și îți spune ce e mai bine să faci.</span></p>
-      <a class="btn" href="#join" data-i18n="cta2">Anunță-mă când apare</a>
+      <!-- <a class="btn" href="#join" data-i18n="cta2">Anunță-mă când apare</a> -->
+      <a class="btn" data-ig rel="noopener" data-i18n="igBtn">Urmărește Adia pe Instagram</a>
     </div>
   </section>
 
@@ -295,7 +300,7 @@ footer ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; color: var(--mut
     <h2 id="how-title" data-i18n="howTitle">Cum funcționează</h2>
     <ol class="steps">
       <li><span class="n" aria-hidden="true">1</span><h3 data-i18n="s1t">Măsoară</h3><p data-i18n="s1d">CO₂, temperatura și umiditatea din dormitor, în fiecare minut.</p></li>
-      <li><span class="n" aria-hidden="true">2</span><h3 data-i18n="s2t">Verifică aerul de afară</h3><p data-i18n="s2d">Aerul din zona ta, estimat din stațiile oficiale din București.</p><a class="go-air" href="aer.html" data-air data-i18n="s2link">Partea asta funcționează deja: încearc-o →</a></li>
+      <li><span class="n" aria-hidden="true">2</span><h3 data-i18n="s2t">Verifică aerul de afară</h3><p data-i18n="s2d">Aerul din zona ta, estimat din stațiile oficiale din București (sau din senzorii cetățenilor, când datele oficiale întârzie).</p><a class="go-air" href="aer.html" data-air data-i18n="s2link">Partea asta funcționează deja: încearc-o →</a></li>
       <li><span class="n" aria-hidden="true">3</span><h3 data-i18n="s3t">Îți spune ce să faci</h3><p data-i18n="s3d">Direct pe ecran: seara, la culcare și dimineața. Fără aplicație. Noaptea nu emite lumină și nu face zgomot.</p></li>
     </ol>
   </section>
@@ -304,7 +309,7 @@ footer ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; color: var(--mut
     <div class="join-grid">
       <div>
         <h2 id="join-title" data-i18n="joinTitle">Vrei să afli printre primii când e gata?</h2>
-        <p class="sub" data-i18n="joinSub">În această iarnă testăm prototipul în câteva dormitoare. Nu se vinde încă. Dacă testul merge bine, vei afla printre primii.</p>
+        <p class="sub" data-i18n="joinSub">Nu se vinde încă.</p>
         <ul class="facts-list">
           <li data-i18n="fact1">Prețul nu e stabilit încă.</li>
           <li data-i18n="fact2">Se alimentează prin USB și folosește Wi-Fi-ul de acasă ca să afle cum e aerul afară.</li>
@@ -312,6 +317,8 @@ footer ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; color: var(--mut
         </ul>
       </div>
       <div class="join-forms">
+      <!-- FORMS OFF for now (18 Dec 2026): no sign-ups, contact through Instagram. To bring them back, see
+     "Forms and privacy page" in TODO.md.
       <form id="join-form" name="lista" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
         <input type="hidden" name="form-name" value="lista">
         <input type="hidden" name="varianta"><input type="hidden" name="sursa"><input type="hidden" name="limba"><input type="hidden" name="id">
@@ -352,6 +359,11 @@ footer ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; color: var(--mut
         <div><button class="btn ghost" type="submit" id="price-submit" data-i18n="priceSend">Trimite răspunsul</button></div>
         <p class="msg" id="price-msg" aria-live="polite"></p>
       </form>
+      -->
+      <div class="ig-box">
+        <p data-i18n="igText">Noutățile despre Adia le anunțăm pe Instagram. Tot acolo ne poți scrie pentru orice întrebare.</p>
+        <div><a class="btn" data-ig rel="noopener" data-i18n="igBtn">Urmărește Adia pe Instagram</a></div>
+      </div>
       </div>
     </div>
   </section>
@@ -380,7 +392,7 @@ const T = {
     h1b: "Noaptea, răspunsul se schimbă de la o oră la alta.",
     lead: "Adia e un ecran mic pentru noptieră. Îți spune când să aerisești dormitorul și când să ții geamul închis din cauza smogului de afară.",
     cta: "Anunță-mă când apare",
-    tag: "Prototip în testare, iarna 2026–2027",
+    tag: "Prototip în dezvoltare",
     m0: "Seara", m1: "La culcare", m2: "Dimineața", moments: "Momentele zilei",
     devcap: "Exemplu de ecran. Noaptea, Adia nu emite lumină și nu face zgomot.",
     pTitle: "Noaptea, aerul din dormitor are doi dușmani: CO₂ din cameră și smogul de afară",
@@ -402,11 +414,13 @@ const T = {
     cta2: "Anunță-mă când apare",
     howTitle: "Cum funcționează",
     s1t: "Măsoară", s1d: "CO₂, temperatura și umiditatea din dormitor, în fiecare minut.",
-    s2t: "Verifică aerul de afară", s2d: "Aerul din zona ta, estimat din stațiile oficiale din București.",
+    s2t: "Verifică aerul de afară", s2d: "Aerul din zona ta, estimat din stațiile oficiale din București (sau din senzorii cetățenilor, când datele oficiale întârzie).",
     s2link: "Partea asta funcționează deja: încearc-o →", outLink: "Vezi cum arată diseară în zona ta →",
     s3t: "Îți spune ce să faci", s3d: "Direct pe ecran: seara, la culcare și dimineața. Fără aplicație. Noaptea nu emite lumină și nu face zgomot.",
     joinTitle: "Vrei să afli printre primii când e gata?",
-    joinSub: "În această iarnă testăm prototipul în câteva dormitoare. Nu se vinde încă. Dacă testul merge bine, vei afla printre primii.",
+    // with the forms: joinSub: "În această iarnă testăm prototipul în câteva dormitoare. Nu se vinde încă. Dacă testul merge bine, vei afla printre primii.",
+    joinSub: "Nu se vinde încă.",
+    igBtn: "Urmărește Adia pe Instagram", igText: "Noutățile despre Adia le anunțăm pe Instagram. Tot acolo ne poți scrie pentru orice întrebare.",
     emailLabel: "Adresa de e-mail", emailPh: "nume@exemplu.ro",
     forLabel: "Ce te interesează cel mai mult?", int1: "Aerul din dormitor", int2: "Smogul de afară", int3: "Camera copilului", int4: "Mucegai pe pereți sau pe geamuri",
     fact1: "Prețul nu e stabilit încă.",
@@ -444,7 +458,7 @@ const T = {
     h1b: "At night, the answer changes from hour to hour.",
     lead: "Adia is a small screen for your nightstand. It tells you when to air the bedroom, and when to keep the window shut because of the smog outside.",
     cta: "Keep me posted",
-    tag: "Prototype in testing, winter 2026–2027",
+    tag: "Prototype in development",
     m0: "Evening", m1: "Bedtime", m2: "Morning", moments: "Times of day",
     devcap: "Example screen. At night, Adia gives off no light and makes no sound.",
     pTitle: "At night, bedroom air has two enemies: CO₂ inside and smog outside",
@@ -466,11 +480,13 @@ const T = {
     cta2: "Keep me posted",
     howTitle: "How it works",
     s1t: "Measures", s1d: "CO₂, temperature and humidity in the bedroom, every minute.",
-    s2t: "Checks the air outside", s2d: "The air in your area, estimated from Bucharest's official stations.",
+    s2t: "Checks the air outside", s2d: "The air in your area, estimated from Bucharest's official stations (or from citizen sensors when the official data is late).",
     s2link: "This part already works: try it →", outLink: "See what tonight looks like in your area →",
     s3t: "Tells you what to do", s3d: "Right on its screen: in the evening, at bedtime and in the morning. No app needed. At night it gives off no light and makes no sound.",
     joinTitle: "Want to be among the first to know when it's ready?",
-    joinSub: "We're testing the prototype in a few bedrooms this winter. It isn't for sale yet. If the test goes well, you'll hear from us first.",
+    // with the forms: joinSub: "We're testing the prototype in a few bedrooms this winter. It isn't for sale yet. If the test goes well, you'll hear from us first.",
+    joinSub: "It isn't for sale yet.",
+    igBtn: "Follow Adia on Instagram", igText: "We post news about Adia on Instagram. You can also message us there with any question.",
     emailLabel: "Email address", emailPh: "name@example.com",
     forLabel: "What interests you most?", int1: "Bedroom air", int2: "Smog outside", int3: "My child's room", int4: "Mould on walls or windows",
     fact1: "The price isn't set yet.",
@@ -532,7 +548,8 @@ const V = {
 };
 const text = l => ({ ...T[l], ...((V[AC.variant()] || {})[l] || {}) });
 
-// Example screens for the three advice moments (the morning one matches the calculation: above 1,500 ppm from 00:40)
+// Example screens for the three advice moments (the morning one matches the calculation: above 1,000 ppm, stale, from
+// 23:35, so 7 hours by 07:00; above 1,500 ppm, very stale, from 00:40)
 const SCREENS = [
   { time: "21:30", meta: { ro: "CO₂ 1.180 ppm", en: "CO₂ 1,180 ppm" }, label: { ro: "", en: "" },
     big: { ro: "Aerisește 10 min", en: "Air out for 10 min" },
@@ -541,7 +558,7 @@ const SCREENS = [
     big: { ro: "Ține geamul închis", en: "Keep the window shut" },
     small: { ro: "Smog afară · PM2.5 41 · lasă ușa deschisă", en: "Smog outside · PM2.5 41 · leave the door open" } },
   { time: "07:00", meta: { ro: "19,5 °C · 52%", en: "19.5 °C · 52%" }, label: { ro: "Noaptea trecută", en: "Last night" },
-    big: { ro: "6 ore cu aer închis", en: "6 hours of stale air" },
+    big: { ro: "7 ore cu aer închis", en: "7 hours of stale air" },
     small: { ro: "Peste 1.500 ppm de la 00:40 · diseară lasă ușa întredeschisă", en: "Above 1,500 ppm from 00:40 · tonight leave the door ajar" } },
 ];
 
@@ -738,7 +755,7 @@ function setLang(l, save) {
   document.title = T[l].pageTitle;
   document.querySelectorAll("[data-i18n]").forEach(n => { n.textContent = tx[n.dataset.i18n]; });
   document.querySelectorAll("[data-i18n-html]").forEach(n => { n.innerHTML = tx[n.dataset.i18nHtml]; });
-  $("email").placeholder = T[l].emailPh;
+  if ($("email")) $("email").placeholder = T[l].emailPh;   // the forms are off for now (see the HTML)
   $("moments").setAttribute("aria-label", T[l].moments);
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
   $("site-line").innerHTML = AC.siteLine(l);
@@ -747,7 +764,7 @@ function setLang(l, save) {
   // links to the air page carry the language, so it opens in the same one even if storage is blocked
   document.querySelectorAll("a[data-air]").forEach(a => a.setAttribute("href", "aer.html#" + l));
   AC.carry();   // keeps ?m= and ?src= on the links to our other pages
-  for (const id of ["msg", "price-msg"]) if ($(id).dataset.key) $(id).textContent = T[l][$(id).dataset.key];
+  for (const id of ["msg", "price-msg"]) if ($(id) && $(id).dataset.key) $(id).textContent = T[l][$(id).dataset.key];
   if (save) {
     try { localStorage.setItem("adia-lang", l); } catch (e) {}
     try { if (location.hash === "#en" || location.hash === "#ro") history.replaceState(null, "", "#" + l); } catch (e) {}
@@ -765,6 +782,7 @@ function say(key, kind, field, box = "msg") {
   if (field) { field.setAttribute("aria-invalid", "true"); field.setAttribute("aria-describedby", box); field.focus(); }
 }
 let signupId = "";
+if ($("join-form")) {   // the forms are off for now (see the HTML)
 $("join-form").addEventListener("submit", e => {
   e.preventDefault();
   const f = $("join-form");
@@ -795,7 +813,9 @@ $("price-form").addEventListener("submit", e => {
     })
     .catch(() => { say("failed", "err", null, "price-msg"); $("price-submit").disabled = false; });
 });
+}
 if (AC.confirmed) $("confirmed").hidden = false;
+AC.igLinks();
 
 let start = "en";   // English unless the visitor picked Romanian (or the link ends in #ro)
 try { start = localStorage.getItem("adia-lang") || "en"; } catch (e) {}

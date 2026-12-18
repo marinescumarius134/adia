@@ -15,6 +15,7 @@ Without DATA_URL (on your own computer) the local data/air.json is copied instea
 """
 
 import argparse
+import hashlib
 import html
 import os
 import re
@@ -27,7 +28,7 @@ PAGES = {
     "landing.html": "index.html",
     "aer-app.html": "aer.html",
     "metoda-app.html": "metoda.html",
-    "confidentialitate-app.html": "confidentialitate.html",
+    # "confidentialitate-app.html": "confidentialitate.html",   # off for the test period: no forms (see TODO.md)
 }
 STATIC = ["site.js", "fonts", "favicon.ico", "icons"]   # favicon.ico and icons/ come from brand/make_logo.py
 
@@ -77,6 +78,11 @@ def share_tags(head: str, page: str) -> str:
 def wrap(src: str, forms: bool, page: str = "index.html") -> str:
     head, body = src.split("<header", 1)
     attrs = ' lang="ro"' + (' data-forms="netlify"' if forms else "")
+    # site.js gets a version from its content: a browser that still has an older copy fetches the new one together
+    # with the new page, instead of running the new page with the old file (the page's script then stops)
+    ver = hashlib.sha256((HERE / "site.js").read_bytes()).hexdigest()[:10]
+    assert body.count('<script src="site.js"></script>') == 1, f"{page}: expected one site.js script tag"
+    body = body.replace('<script src="site.js"></script>', f'<script src="site.js?v={ver}"></script>')
     return (
         f"<!doctype html>\n<html{attrs}>\n<head>\n<meta charset=\"utf-8\">\n"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n"

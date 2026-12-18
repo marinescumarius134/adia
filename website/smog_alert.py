@@ -43,6 +43,7 @@ TXT = {
         "shutNight": "Noaptea, ține geamul închis.", "shutAll": "Ține geamul închis și seara, și noaptea.",
         "now": "Acum, în {city}: {p} {v} µg/m³, măsurat între {a} și {b}.",
         "go": "Vezi aerul de lângă tine", "small": "Prognoza poate greși, mai ales pentru orele mai îndepărtate. Estimare din stațiile oficiale (ANPM, prin Agenția Europeană de Mediu) și prognoza SILAM (Institutul Meteorologic Finlandez). Nu sunt sfaturi medicale.",
+        "smallCitizen": "Prognoza poate greși, mai ales pentru orele mai îndepărtate. Datele stațiilor oficiale întârzie, așa că estimarea vine din senzorii cetățenilor (Sensor.Community, mediana din București, mai puțin precisă decât stațiile oficiale) și prognoza SILAM (Institutul Meteorologic Finlandez). Nu sunt sfaturi medicale.",
         "why": "Primești acest e-mail pentru că te-ai abonat la alertele de smog Adia pentru {city}.", "unsub": "Dezabonează-te",
         "subject": "Smog probabil la noapte în {city} ({a}–{b})", "subjectAll": "Smog probabil toată noaptea în {city}",
     },
@@ -53,6 +54,7 @@ TXT = {
         "shutNight": "Keep the window shut overnight.", "shutAll": "Keep the window shut this evening and tonight.",
         "now": "Now in {city}: {p} {v} µg/m³, measured between {a} and {b}.",
         "go": "See the air near you", "small": "Forecasts can be off, especially further ahead. Estimated from the official stations (ANPM, through the European Environment Agency) and the SILAM forecast (Finnish Meteorological Institute). Not medical advice.",
+        "smallCitizen": "Forecasts can be off, especially further ahead. The official stations' data is late, so this is estimated from citizen sensors (Sensor.Community, the Bucharest median, less accurate than the official stations) and the SILAM forecast (Finnish Meteorological Institute). Not medical advice.",
         "why": "You're receiving this email because you signed up for Adia smog alerts for {city}.", "unsub": "Unsubscribe",
     },
 }
@@ -188,7 +190,7 @@ def operator() -> str:
     return m.group(1).strip() if m else ""
 
 
-def email_html(city: dict, P: str, ro: dict, en: dict, site: str) -> str:
+def email_html(city: dict, P: str, ro: dict, en: dict, site: str, source: str = "official") -> str:
     e = html.escape
     def block(x: dict, lang: str) -> str:
         X = TXT[lang]
@@ -200,7 +202,7 @@ def email_html(city: dict, P: str, ro: dict, en: dict, site: str) -> str:
             f'<p style="font:15px/1.5 Arial,sans-serif;margin:0 0 16px;color:#333">{e(X["now"].format(city=city[lang], p=NAME[P], v=v, a=x["now_a"], b=x["now_b"]))}</p>'
             f'<p style="margin:0 0 18px"><a href="{e(link)}" style="display:inline-block;background:#a8520a;color:#fff;text-decoration:none;'
             f'font:600 15px Arial,sans-serif;padding:11px 16px;border-radius:8px">{e(X["go"])} →</a></p>'
-            f'<p style="font:13px/1.5 Arial,sans-serif;margin:0;color:#555">{e(X["small"])}</p>'
+            f'<p style="font:13px/1.5 Arial,sans-serif;margin:0;color:#555">{e(X["smallCitizen" if source == "citizen" else "small"])}</p>'
         )
     op = operator()
     foot = " ".join(
@@ -298,7 +300,7 @@ def main() -> int:
         if len(ro["bad"]) < MIN_SMOG_HOURS:
             print(f"{city['en']}: {len(ro['bad'])} smog hour(s) tonight, no alert")
             continue
-        subj, body = subject(city, ro), email_html(city, e["P"], ro, en, site)
+        subj, body = subject(city, ro), email_html(city, e["P"], ro, en, site, D.get("source", "official"))
         name = f"smog-{local:%Y-%m-%d}-{city['key']}"
         print(f"{city['en']}: {len(ro['bad'])} smog hours tonight -> {name}: {subj}")
         print("   ", ro["big"], ro["sub"])

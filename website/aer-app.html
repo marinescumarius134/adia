@@ -175,7 +175,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
 <main class="wrap app">
   <section class="place">
     <h1 data-i18n="title">Aerul de lângă tine</h1>
-    <p class="intro" data-i18n-html="intro">Dacă e bine să deschizi geamul acum și cum arată noaptea, după stațiile oficiale din București. Gratuit, de la <a href="index.html#ro">Adia</a>, ecranul de noptieră care îți spune când să aerisești.</p>
+    <p class="intro" id="intro" data-i18n-html="intro">Dacă e bine să deschizi geamul acum și cum arată noaptea, după stațiile oficiale din București. Gratuit, de la <a href="index.html#ro">Adia</a>, ecranul de noptieră care îți spune când să aerisești.</p>
     <div class="pick">
       <button type="button" id="locate" data-i18n="locate">Folosește locația mea</button>
       <label class="vh" for="spot" data-i18n="spotLabel">Zona</label>
@@ -201,6 +201,8 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
     <p class="small" data-i18n="fcNote">Prognoza poate greși, mai ales pentru orele mai îndepărtate. Mai verifică o dată seara.</p>
   </section>
 
+  <!-- FORMS OFF for now (18 Dec 2026): no sign-ups, contact through Instagram. To bring them back, see
+     "Forms and privacy page" in TODO.md.
   <section class="card alert" aria-labelledby="alert-h">
     <h2 id="alert-h" data-i18n="alertTitle">Vrei un e-mail când se anunță smog la noapte?</h2>
     <p class="note" data-i18n="alertSub">Încă nu trimitem alertele. Înscrie-te și le primești când pornesc: un e-mail seara, de obicei în jurul orei 18, doar când prognoza arată smog pentru noaptea care urmează. Cel mult unul pe zi.</p>
@@ -218,6 +220,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
       <p class="fmsg" id="a-msg" aria-live="polite"></p>
     </form>
   </section>
+  -->
 
   <section class="card" aria-labelledby="chart-h">
     <h2 id="chart-h" data-i18n="chartTitle">Ultimele 24 de ore și următoarele 36</h2>
@@ -242,7 +245,8 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
     <div class="co2scale" id="co2-scale"></div>
     <p class="note" data-i18n="bedNote">Calcul estimativ pentru 8 ore de somn cu geamul închis, nu o măsurătoare. Fiecare cameră e diferită; în camerele mai etanșe valoarea e mai mare.</p>
     <p class="pitch" data-i18n="bedPitch">Adia măsoară CO₂ real din camera ta, toată noaptea, și îți spune când e timpul să aerisești.</p>
-    <a class="btn" href="index.html#join" data-i18n="bedCta">Anunță-mă când apare</a>
+    <!-- <a class="btn" href="index.html#join" data-i18n="bedCta">Anunță-mă când apare</a> -->
+    <a class="btn" data-ig rel="noopener" data-i18n="igBtn">Urmărește Adia pe Instagram</a>
   </section>
 
   <details class="method">
@@ -254,7 +258,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
 
 <footer class="wrap">
   <p id="fresh"></p>
-  <p data-i18n-html="credit"></p>
+  <p id="credit" data-i18n-html="credit"></p>
   <p data-i18n="privacy">Locația ta rămâne în telefon: pagina descarcă datele pentru tot orașul și alege singură punctul cel mai apropiat.</p>
   <p data-i18n="disclaimer">Informații orientative despre aerul de afară. Nu sunt sfaturi medicale.</p>
   <p id="site-line"></p>
@@ -289,9 +293,9 @@ const T = {
     optPeople: "Câți dormiți în cameră", optRoom: "Mărimea camerei", optDoor: "Ușa camerei noaptea", doorShut: "închisă", doorOpen: "deschisă",
     bedNote: "Calcul estimativ pentru 8 ore de somn cu geamul închis, nu o măsurătoare. Fiecare cameră e diferită; în camerele mai etanșe valoarea e mai mare.",
     bedPitch: "Adia măsoară CO₂ real din camera ta, toată noaptea, și îți spune când e timpul să aerisești.",
-    bedCta: "Anunță-mă când apare",
+    bedCta: "Anunță-mă când apare", igBtn: "Urmărește Adia pe Instagram",
     fcNote: "Prognoza poate greși, mai ales pentru orele mai îndepărtate. Mai verifică o dată seara.",
-    credit: 'Date: stațiile Rețelei Naționale de Monitorizare a Calității Aerului (ANPM), prin <a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">Agenția Europeană de Mediu</a>, licență <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>; valori provizorii, încă neverificate de rețea. Prognoză: Institutul Meteorologic Finlandez, modelul <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> (licență CC BY 4.0). Ajustăm prognoza după stațiile din zonă.',
+    credit: 'Date: stațiile Rețelei Naționale de Monitorizare a Calității Aerului (ANPM), prin <a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">Agenția Europeană de Mediu</a>, licență <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; valori provizorii, încă neverificate de rețea. Numele cartierelor: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Prognoză: Institutul Meteorologic Finlandez, modelul <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> (licență <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Ajustăm prognoza după stațiile din zonă. Adia e un proiect independent, fără legătură cu niciuna dintre aceste organizații.',
     privacy: "Locația ta rămâne în telefon: pagina descarcă datele pentru tot orașul și alege singură punctul cel mai apropiat.",
     disclaimer: "Informații orientative despre aerul de afară. Nu sunt sfaturi medicale.",
     vGood: "Poți aerisi", vWarn: "Aerisește scurt", vBad: "Ține geamul închis", vNone: "Nu avem date recente", vOut: "Zonă neacoperită",
@@ -342,11 +346,27 @@ const T = {
     mMore: "Toate detaliile și cifrele despre precizie →",
     mTitle: "Cum calculăm",
     method: [
-      "Valoarea de lângă tine e o medie a stațiilor oficiale din zonă, în care stațiile mai apropiate contează mai mult. Într-un test de o lună, eroarea tipică a fost de circa 4 µg/m³ în zonele bine acoperite de stații; la marginea orașului e mai mare.",
+      "Valoarea de lângă tine e o medie a stațiilor oficiale din zonă, în care stațiile mai apropiate contează mai mult. Într-un test de o lună, eroarea tipică a fost de circa 3,5 µg/m³ în zonele bine acoperite de stații și de circa 6 µg/m³ la marginea orașului.",
       "Măsurătorile ajung cu 1–3 ore întârziere și sunt provizorii. Eliminăm valorile zero sau negative, cele blocate pe aceeași cifră 6 ore și vârfurile izolate mult peste stațiile vecine.",
       "Prognoza vine de la modelul SILAM, corectat cu diferența tipică față de stații din ultima săptămână și pornit de la valoarea măsurată lângă tine. Modelul necorectat a anticipat aproximativ 6 din 10 ore cu smog într-o lună de test; corecția noastră nu a fost încă testată pe o perioadă lungă.",
       "Pragurile Adia pentru PM2.5: bun sub 15 µg/m³, smog peste 25 (aceeași valoare ca limita zilnică a UE din 2030, doar că noi o aplicăm fiecărei ore). Indicele european de calitate a aerului are 6 trepte și e afișat separat.",
       "Dacă lipsesc datele PM2.5, folosim PM10, cu pragurile 20 și 30 µg/m³: la stațiile din București, PM2.5 reprezintă în medie circa 0,78 din PM10.",
+    ],
+    // while the official data is late (air.json source "citizen"): the Sensor.Community median instead
+    introCitizen: `Dacă e bine să deschizi geamul acum și cum arată noaptea, după senzorii cetățenilor din București, cât timp datele stațiilor oficiale întârzie. Gratuit, de la <a href="index.html#ro">Adia</a>, ecranul de noptieră care îți spune când să aerisești.`,
+    citizenWhy: "Datele stațiilor oficiale nu ne-au mai ajuns după {d}.", citizenWhyNone: "Datele stațiilor oficiale nu ne-au mai ajuns de peste o săptămână.",
+    citizenUse: "Până revin, folosim senzorii cetățenilor (Sensor.Community): sunt mai puțin preciși decât stațiile oficiale, iar valoarea e aceeași pentru tot orașul.",
+    citizenMore: "Cum îi folosim",
+    nearCitizen: "{p} · mediana a {n} senzori cetățenești din București",
+    factWhenCitizen: "Măsurat între {a} și {b}, {ago} · senzori cetățenești, valoare corectată",
+    basisStart: "atât a fost raportul mediu dintre ele între 19 octombrie și 21 noiembrie 2026",
+    basisRolling: "atât a fost raportul mediu dintre ele în ultimele {n} ore în care au măsurat amândouă ({a} – {b})",
+    stTitleCitizen: "Senzorii cetățenilor", stCitizenName: "Mediana a {n} senzori Sensor.Community", stCitizenSub: "tot Bucureștiul · corectată ×{f} · nu sunt stații oficiale",
+    creditCitizen: 'Date: senzorii cetățenilor din rețeaua <a href="https://sensor.community/ro/" target="_blank" rel="noopener">Sensor.Community</a> (licență <a href="https://opendatacommons.org/licenses/dbcl/1-0/" target="_blank" rel="noopener">ODC DbCL 1.0</a>), cât timp datele stațiilor oficiale (ANPM, prin Agenția Europeană de Mediu) întârzie. Folosim mediana lor, corectată după stațiile oficiale. Prognoză: Institutul Meteorologic Finlandez, modelul <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> (licență <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Ajustăm prognoza după senzori. Adia e un proiect independent, fără legătură cu niciuna dintre aceste organizații.',
+    methodCitizen: [
+      "Acum datele stațiilor oficiale întârzie, așa că folosim senzorii cetățenilor din București (Sensor.Community). Luăm mediana lor din fiecare oră și o înmulțim cu {f}, pentru că arată mai puțin decât stațiile oficiale: {basis}. Valoarea e aceeași pentru tot orașul.",
+      "Senzorii ieftini sunt mai puțin preciși decât stațiile oficiale. Corectată, mediana lor a avut o eroare tipică de circa 3,6 µg/m³ față de mediana stațiilor și a prins 88% din orele cu smog. Pe ceață poate arăta prea mult.",
+      "Prognoza vine de la modelul SILAM, corectat cu diferența tipică față de senzori din ultima săptămână și pornit de la ultima valoare măsurată.",
     ],
   },
   en: {
@@ -359,9 +379,9 @@ const T = {
     optPeople: "People sleeping in the room", optRoom: "Room size", optDoor: "Bedroom door at night", doorShut: "shut", doorOpen: "open",
     bedNote: "An estimate for 8 hours of sleep with the window shut, not a measurement. Every room is different; in better-sealed rooms the value is higher.",
     bedPitch: "Adia measures the real CO₂ in your room all night, and tells you when it's time to air it.",
-    bedCta: "Keep me posted",
+    bedCta: "Keep me posted", igBtn: "Follow Adia on Instagram",
     fcNote: "Forecasts can be off, especially further ahead. Check again in the evening.",
-    credit: 'Data: stations of Romania\'s National Air Quality Monitoring Network (ANPM), through the <a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">European Environment Agency</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a> licence; provisional values, not yet checked by the network. Forecast: Finnish Meteorological Institute, <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> model (CC BY 4.0 licence). We adjust the forecast to the local stations.',
+    credit: 'Data: stations of Romania\'s National Air Quality Monitoring Network (ANPM), through the <a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">European Environment Agency</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence; provisional values, not yet checked by the network. Neighbourhood names: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Forecast: Finnish Meteorological Institute, <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> model (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence). We adjust the forecast to the local stations. Adia is an independent project, not affiliated with any of these organisations.',
     privacy: "Your location stays on your phone: the page downloads the data for the whole city and picks the nearest point itself.",
     disclaimer: "General information about outdoor air. Not medical advice.",
     vGood: "You can air the room", vWarn: "Air the room briefly", vBad: "Keep the window shut", vNone: "No recent data", vOut: "Area not covered",
@@ -411,11 +431,26 @@ const T = {
     mMore: "All the details and accuracy figures →",
     mTitle: "How we calculate",
     method: [
-      "The value near you is an average of the official stations in the area, with closer stations counting more. In a month-long test, the typical error was about 4 µg/m³ in areas well covered by stations; it is larger at the edge of the city.",
+      "The value near you is an average of the official stations in the area, with closer stations counting more. In a month-long test, the typical error was about 3.5 µg/m³ in areas well covered by stations, and about 6 µg/m³ at the edge of the city.",
       "Measurements arrive 1–3 hours late and are provisional. We filter out zero or negative values, values stuck on the same number for 6 hours, and isolated peaks far above the neighbouring stations.",
       "The forecast comes from the SILAM model, corrected by its typical gap to the stations over the last week and started from the value measured near you. The uncorrected model predicted about 6 in 10 smog hours in a month-long test; our correction hasn't been tested over a long period yet.",
       "Adia's limits for PM2.5: good below 15 µg/m³, smog above 25 (the same value as the EU daily limit from 2030, but we apply it to every hour). The European air quality index has 6 levels and is shown separately.",
       "If the PM2.5 data is missing, we use PM10, with limits of 20 and 30 µg/m³: at the Bucharest stations, PM2.5 is on average about 0.78 of PM10.",
+    ],
+    introCitizen: `Whether it's a good time to open the window, and what tonight looks like, from Bucharest's citizen sensors while the official stations' data is late. Free, from <a href="index.html#en">Adia</a>, the bedside screen that tells you when to air your room.`,
+    citizenWhy: "The official stations' data hasn't reached us since {d}.", citizenWhyNone: "The official stations' data hasn't reached us for over a week.",
+    citizenUse: "Until it's back, we use citizen sensors (Sensor.Community): they're less accurate than the official stations, and the value is the same for the whole city.",
+    citizenMore: "How we use them",
+    nearCitizen: "{p} · median of {n} citizen sensors across Bucharest",
+    factWhenCitizen: "Measured between {a} and {b}, {ago} · citizen sensors, corrected value",
+    basisStart: "that was the average ratio between the two from 19 October to 21 November 2026",
+    basisRolling: "that was the average ratio between the two over the last {n} hours when both measured ({a} – {b})",
+    stTitleCitizen: "Citizen sensors", stCitizenName: "Median of {n} Sensor.Community sensors", stCitizenSub: "all of Bucharest · corrected ×{f} · not official stations",
+    creditCitizen: 'Data: citizen sensors of the <a href="https://sensor.community/en/" target="_blank" rel="noopener">Sensor.Community</a> network (<a href="https://opendatacommons.org/licenses/dbcl/1-0/" target="_blank" rel="noopener">ODC DbCL 1.0</a> licence), while the official stations\' data (ANPM, through the European Environment Agency) is late. We use their median, corrected to the official stations. Forecast: Finnish Meteorological Institute, <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> model (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence). We adjust the forecast to the sensors. Adia is an independent project, not affiliated with any of these organisations.',
+    methodCitizen: [
+      "Right now the official stations' data is late, so we use Bucharest's citizen sensors (Sensor.Community). We take their median for each hour and multiply it by {f}, because they read lower than the official stations: {basis}. The value is the same for the whole city.",
+      "Low-cost sensors are less accurate than the official stations. Corrected, their median had a typical error of about 3.6 µg/m³ against the stations' median, and caught 88% of the smog hours. In fog it can read too high.",
+      "The forecast comes from the SILAM model, corrected by its typical gap to the sensors over the last week, and started from the latest measured value.",
     ],
   },
 };
@@ -496,7 +531,28 @@ function curIndex() { return Math.floor((Date.now() - t0()) / 3600e3); }
 /* ---------- render ---------- */
 function render() {
   if (!D || !place) return;
+  const L = T[lang], C = D.source === "citizen";   // citizen: the official data is late, the values are the citizen sensors' median
+  $("intro").innerHTML = C ? L.introCitizen : L.intro;
+  $("credit").innerHTML = C ? L.creditCitizen : L.credit;
+  // the citizen sensors' factor: the starting value, or worked out by the hourly job from recent hours with both
+  const cf = D.citizen_factor || { factor: D.citizen ? D.citizen.factor : 1.29, basis: null };
+  const dm = iso => fmtH(new Date(iso), { day: "numeric", month: "long" });
+  const basis = cf.basis ? fill(L.basisRolling, { n: cf.basis.hours, a: dm(cf.basis.from), b: dm(cf.basis.to) }) : L.basisStart;
+  const mc = L.methodCitizen.map((m, i) => (i ? m : fill(m, { f: nf(cf.factor, 2), basis })));
+  $("method").innerHTML = (C ? [...mc, L.method[3]] : L.method).map(m => `<li>${esc(m)}</li>`).join("");
+  AC.carry($("intro"));
   try { draw(); } catch (err) { console.error(err); showNone(T[lang].loadFail); }
+}
+
+function setProblem(parts) {   // parts: HTML, already escaped
+  const p = $("problem");
+  p.hidden = !parts.length; p.innerHTML = parts.join(" ");
+  AC.carry(p);
+}
+function citizenNote() {
+  const L = T[lang], t = D.official_latest ? new Date(Date.parse(D.official_latest) + 3600e3) : null;
+  const why = t ? fill(L.citizenWhy, { d: fmtH(t, { day: "numeric", month: "long" }) }) : L.citizenWhyNone;
+  return `${esc(why)} ${esc(L.citizenUse)} <a href="metoda.html#citizen">${esc(L.citizenMore)}</a>`;
 }
 
 function showNone(text, verdict) {
@@ -508,18 +564,20 @@ function showNone(text, verdict) {
 
 function draw() {
   const L = T[lang];
-  const e = estimate(place.lat, place.lon);
-  $("problem").hidden = true;
+  const e = estimate(place.lat, place.lon), C = D.source === "citizen";
+  const notes = C ? [citizenNote()] : [];
+  setProblem(notes);
   if (e.outside != null) { $("where").textContent = fill(L.outside, { d: nf(e.outside) }); showNone(fill(L.outside, { d: nf(e.outside) }), L.vOut); $("where").textContent = ""; return; }
   last = e;
   const P = e.P, cur = curIndex();
   const n = e.st.length, near = e.st[0];
-  $("where").innerHTML = esc(n ? fill(L.near, { p: place.label, n: L.stations(n), s: stationLabel(near.s), d: nf(near.d, 1) }) : place.label) +
+  $("where").innerHTML = esc(C ? fill(L.nearCitizen, { p: place.label, n: D.citizen.sensors })
+    : n ? fill(L.near, { p: place.label, n: L.stations(n), s: stationLabel(near.s), d: nf(near.d, 1) }) : place.label) +
     (P === "pm10" ? `<span class="note2">${esc(L.pm10only)}</span>` : "");
   if (e.L < 0) { showNone(fill(L.noAreaData, { a: e.A.label })); nearest(e); return; }
   if (e.ageMs > DEAD_H * 3600e3) { showNone(); nearest(e); return; }
   const old = e.ageMs > STALE_H * 3600e3;
-  if (old) { $("problem").hidden = false; $("problem").textContent = fill(L.stale, { ago: ago(e.ageMs) }); }
+  if (old) setProblem([...notes, esc(fill(L.stale, { ago: ago(e.ageMs) }))]);
   $("now-h").textContent = old ? L.nowLabelOld : L.nowLabel;
 
   const v = e.obs[e.L], lv = level(v, P), band = bandOf(v, P);
@@ -528,13 +586,15 @@ function draw() {
   $("do").textContent = (old ? { good: L.dGoodOld, warn: L.dWarnOld, bad: L.dBadOld } : { good: L.dGood, warn: L.dWarn, bad: L.dBad })[lv];
   $("facts").innerHTML =
     `<li>${fill(L.factValue, { p: NAME[P], v: nf(v), a: lim(P)[0], b: lim(P)[1] })}</li>` +
-    `<li>${esc(fill(L.factWhen, { a: hh(e.L), b: hh(e.L + 1), ago: ago(e.ageMs) }))}</li>` +
+    `<li>${esc(fill(C ? L.factWhenCitizen : L.factWhen, { a: hh(e.L), b: hh(e.L + 1), ago: ago(e.ageMs) }))}</li>` +
     `<li>${fill(L.factIndex, { i: esc(band.name), n: band.i + 1 })}</li>`;
 
   tonight(e, cur);
   drawChart(e, cur);
   nearest(e);
-  $("fresh").textContent = fill(L.fresh, { m: hh(e.L + 1), g: fmtH(new Date(D.generated), { hour: "2-digit", minute: "2-digit" }) });
+  // citizen sensors: the newest hour is a snapshot taken during that hour, so "up to" is the time of the update
+  const upTo = Math.min(t0() + (e.L + 1) * 3600e3, C ? Date.parse(D.generated) : Infinity);
+  $("fresh").textContent = fill(L.fresh, { m: fmtH(new Date(upTo), { hour: "2-digit", minute: "2-digit" }), g: fmtH(new Date(D.generated), { hour: "2-digit", minute: "2-digit" }) });
 }
 
 function tonight(e, cur) {
@@ -659,16 +719,19 @@ function drawChart(e, cur) {
 }
 
 function nearest(e) {
-  const L = T[lang], P = e.P, ul = $("stations"), list = e.st.slice(0, 4);
-  $("st-h").textContent = list.length === 1 ? L.stTitle1 : L.stTitle;
+  const L = T[lang], P = e.P, ul = $("stations"), list = e.st.slice(0, 4), C = D.source === "citizen";
+  $("st-h").textContent = C ? L.stTitleCitizen : list.length === 1 ? L.stTitle1 : L.stTitle;
   ul.innerHTML = "";
   for (const { s, d } of list) {
     let i = s[P].length - 1; while (i >= 0 && s[P][i] == null) i--;
     const v = i >= 0 ? s[P][i] : null, lv = level(v, P), li = document.createElement("li");
     const when = i >= 0 && i !== e.L ? " · " + fill(L.stAt, { a: hh(i), b: hh(i + 1) }) : "";
-    li.innerHTML = `<span class="dot ${lv}" aria-hidden="true"></span><span class="nm">${esc(stationLabel(s))}</span>` +
+    // citizen sensors: one city-wide median, no place and no distance (most sensors are at people's homes)
+    const name = C ? fill(L.stCitizenName, { n: D.citizen.sensors }) : stationLabel(s);
+    const sub = C ? [fill(L.stCitizenSub, { f: nf(D.citizen.factor, 2) }), L.lv[lv] + when] : [L.type[s.type] || "", nf(d, 1) + " " + L.km, L.lv[lv] + when];
+    li.innerHTML = `<span class="dot ${lv}" aria-hidden="true"></span><span class="nm">${esc(name)}</span>` +
       `<span class="v num">${v == null ? "–" : nf(v) + " µg/m³"}</span>` +
-      `<span class="sub2">${esc([L.type[s.type] || "", nf(d, 1) + " " + L.km, L.lv[lv] + when].filter(Boolean).join(" · "))}</span>`;
+      `<span class="sub2">${esc(sub.filter(Boolean).join(" · "))}</span>`;
     ul.appendChild(li);
   }
 }
@@ -696,7 +759,7 @@ function aSay(key, kind, field) {
   for (const f of [$("a-email"), $("a-consent")]) { f.removeAttribute("aria-invalid"); f.removeAttribute("aria-describedby"); }
   if (field) { field.setAttribute("aria-invalid", "true"); field.setAttribute("aria-describedby", "a-msg"); field.focus(); }
 }
-$("alert-form").addEventListener("submit", ev => {
+if ($("alert-form")) $("alert-form").addEventListener("submit", ev => {   // the form is off for now (see the HTML)
   ev.preventDefault();
   const f = $("alert-form");
   if (!AC.emailOk($("a-email").value)) { aSay("errEmail", "err", $("a-email")); return; }
@@ -744,9 +807,9 @@ function setLang(l, save) {
   document.querySelectorAll("[data-i18n-html]").forEach(n => { n.innerHTML = T[l][n.dataset.i18nHtml]; });
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
   $("method").innerHTML = T[l].method.map(m => `<li>${esc(m)}</li>`).join("");
-  $("a-email").placeholder = T[l].emailPh;
+  if ($("a-email")) $("a-email").placeholder = T[l].emailPh;
   $("site-line").innerHTML = AC.siteLine(l, "aer");
-  if ($("a-msg").dataset.key) $("a-msg").textContent = T[l][$("a-msg").dataset.key];
+  if ($("a-msg") && $("a-msg").dataset.key) $("a-msg").textContent = T[l][$("a-msg").dataset.key];
   if (place) place.label = place.key === "gps" ? T[l].myPlace : (SPOTS.find(s => s.key === place.key) || SPOTS[0])[l];
   fillSpots(); co2();
   AC.carry();   // keeps ?m= and ?src= on the links to our other pages
@@ -762,6 +825,7 @@ let resizeTimer = null;
 window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (last && D) drawChart(last, curIndex()); }, 150); });
 
 /* ---------- start ---------- */
+AC.igLinks();
 let start = store.get("adia-lang") || "en";   // English unless the visitor picked Romanian (or the link ends in #ro)
 if (location.hash === "#en" || location.hash === "#ro") start = location.hash.slice(1);
 const spot0 = SPOTS.find(s => s.key === store.get("adia-spot")) || SPOTS[0];

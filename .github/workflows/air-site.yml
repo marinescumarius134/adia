@@ -1,5 +1,6 @@
 # Every hour: fetch the newest official readings and the SILAM forecast, publish data/air.json on GitHub Pages
 # (the Netlify site passes /data/* through to it), then send the smog-night emails if it's evening and smog is coming.
+# While the official readings are late (over 4 h), the page uses the Sensor.Community citizen sensors instead.
 # Setup (once): Settings -> Pages -> Source: "GitHub Actions"; for the alerts, the Brevo secret and variables below.
 name: air-site
 
@@ -8,7 +9,7 @@ on:
     - cron: "17 * * * *"   # every hour at :17 (GitHub may start it a few minutes late)
   push:
     branches: [main]
-    paths: ["website/air_job.py", "website/eea.py", "website/build.py", "website/smog_alert.py", "website/site.js",
+    paths: ["website/air_job.py", "website/eea.py", "website/sensor_community.py", "website/build.py", "website/smog_alert.py", "website/site.js",
             "website/data/stations.json", ".github/workflows/air-site.yml"]
   workflow_dispatch:
 
@@ -35,8 +36,23 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install numpy polars requests
-      # if the official data can't be fetched, this step fails and the previous data stays online
+      # The citizen sensors' recent hours (website/cache, a small JSON file), carried from run to run: the backup
+      # needs today's earlier hours, which Sensor.Community only archives after midnight. Each run saves a new copy.
+      - uses: actions/cache/restore@v4
+        with:
+          path: website/cache
+          key: sensor-community-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sensor-community-
+      # Official data over 4 h old or missing: the job uses the citizen sensors. If both fail, this step fails
+      # and the previous data stays online.
       - run: python website/air_job.py
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}   # sent in the User-Agent (Sensor.Community asks clients to identify themselves)
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: website/cache
+          key: sensor-community-${{ github.run_id }}-${{ github.run_attempt }}
       - run: python website/build.py --data-host --out _pages
         env:
           SITE_URL: ${{ vars.SITE_URL }}

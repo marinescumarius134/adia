@@ -83,17 +83,22 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
 const EEA = '<a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">';
 const CCBY = '<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';
 const FMI = '<a href="https://silam.fmi.fi/" target="_blank" rel="noopener">';
+const SC = l => `<a href="https://sensor.community/${l}/" target="_blank" rel="noopener">`;
+const DBCL = '<a href="https://opendatacommons.org/licenses/dbcl/1-0/" target="_blank" rel="noopener">ODC DbCL 1.0</a>';
 const T = {
   ro: {
     pageTitle: "Cum estimăm aerul · Adia",
     back: "← Aerul de lângă tine",
     title: "Cum estimăm aerul",
-    lead: "Pagina „Aerul de lângă tine” nu are senzori proprii. Folosește măsurătorile stațiilor oficiale și o prognoză publică, le verifică și le combină. Aici găsești tot ce facem și cât de precise sunt rezultatele.",
+    lead: "Pagina „Aerul de lângă tine” nu are senzori proprii. Folosește măsurătorile stațiilor oficiale și o prognoză publică, le verifică și le combină. Când datele oficiale întârzie, folosește în locul lor senzorii cetățenilor. Aici găsești tot ce facem și cât de precise sunt rezultatele.",
     s: [
       ["De unde vin datele", [
         `<p><b>Măsurători:</b> stațiile Rețelei Naționale de Monitorizare a Calității Aerului, administrată de Agenția Națională pentru Protecția Mediului (ANPM). Le descărcăm de la ${EEA}Agenția Europeană de Mediu</a> (licență ${CCBY}). Sunt valori orare provizorii: ajung cu 1–3 ore întârziere, iar rețeaua le mai poate corecta ulterior.</p>`,
         `<p><b>Prognoză:</b> modelul ${FMI}SILAM</a> al Institutului Meteorologic Finlandez (licență ${CCBY}), pentru un punct din centrul Bucureștiului, cu două zile înainte.</p>`,
+        `<p><b>Rezervă:</b> când datele oficiale întârzie, senzorii cetățenilor din rețeaua ${SC("ro")}Sensor.Community</a> (licență ${DBCL}). Detalii mai jos.</p>`,
         `<p><b>Zona:</b> deocamdată doar Bucureștiul. Sfatul se bazează pe particulele fine (PM2.5).</p>`,
+        `<p><b>Numele cartierelor</b> din lista stațiilor: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (licență ODbL).</p>`,
+        "<p>Adia e un proiect independent, fără legătură cu niciuna dintre aceste organizații.</p>",
         "{live:fresh}",
       ]],
       ["Ce valori eliminăm", [
@@ -117,6 +122,18 @@ const T = {
         "<p>La pragul de smog, estimarea a identificat corect 82% din orele cu smog ale stației ascunse și a dat alarmă falsă în 2,5% din orele fără smog.</p>",
         "<p>Aproape de prag, chiar și stațiile oficiale dau rezultate diferite: în orele în care una dintre două stații depășește 25 µg/m³, amândouă îl depășesc doar în aproximativ 55–60% din cazuri. De aceea scriem „smog probabil”, nu „smog sigur”.</p>",
       ]],
+      ["Când datele oficiale întârzie: senzorii cetățenilor", [
+        `<p>Măsurătorile oficiale ne ajung prin Agenția Europeană de Mediu, iar această copie se oprește uneori zile întregi, chiar dacă stațiile continuă să măsoare (s-a oprit pe 23 noiembrie 2026). Când ultima măsurătoare oficială e mai veche de 4 ore, pagina folosește în locul ei senzorii cetățenilor din rețeaua ${SC("ro")}Sensor.Community</a>: senzori ieftini pe care voluntarii îi montează acasă. Datele lor sunt libere de folosit, sub licența ${DBCL}. Când datele oficiale revin, pagina trece singură înapoi la ele.</p>`,
+        "<p>Luăm toți senzorii de exterior aflați la cel mult 15 km de centrul Bucureștiului, facem media fiecăruia pe oră și eliminăm valorile greșite după aceleași reguli ca la stațiile oficiale. Apoi păstrăm mediana senzorilor, pe care un singur senzor defect nu o poate trage prea departe, și doar pentru orele cu cel puțin 5 senzori. Publicăm doar această mediană, niciodată locul unui senzor, pentru că majoritatea sunt la oameni acasă. De aceea, cât folosim senzorii, valoarea e aceeași pentru tot orașul, iar un bulevard aglomerat de lângă tine nu se vede.</p>",
+        "<p>Senzorii ieftini arată mai puțin decât aparatele oficiale. Între 19 octombrie și 21 noiembrie 2026 (816 ore), mediana senzorilor a fost în medie 0,78 din mediana stațiilor oficiale, așa că am pornit cu un factor de 1,29. De atunci, factorul se recalculează la fiecare oră din ultimele 30 de zile de ore în care au măsurat și stațiile oficiale, și senzorii (după ce adună cel puțin 7 zile). Într-o pauză lungă a datelor oficiale rămâne ultimul factor calculat. Diferența depinde de umiditate: pe aer uscat arată cam jumătate, pe ceață aproape cât stațiile. Am încercat și câte un factor pentru fiecare nivel de umiditate, dar a ieșit doar puțin mai bine.</p>",
+        `<div class="tbl stack"><table><thead><tr><th scope="col">Comparată cu mediana stațiilor oficiale</th><th scope="col" class="n">Eroare tipică</th><th scope="col" class="n">Ore cu smog prinse</th><th scope="col" class="n">Alarme false</th></tr></thead><tbody>
+          <tr><td>Mediana senzorilor, necorectată</td><td class="n">5,6 µg/m³</td><td class="n">58%</td><td class="n">0%</td></tr>
+          <tr><td>Mediana senzorilor, corectată</td><td class="n">3,6 µg/m³</td><td class="n">88%</td><td class="n">0,5%</td></tr>
+        </tbody></table></div>`,
+        "<p class=\"small\">Ca testul să fie cinstit, am calculat factorul doar din perioada 19 octombrie – 10 noiembrie și l-am verificat pe 10–21 noiembrie (272 de ore, dintre care 52 cu smog). Alarmele false sunt orele fără smog la stații în care senzorii au arătat smog. Pe toată perioada, cu factorul de pornire de 1,29, eroarea tipică a fost de 3,8 µg/m³ și a prins 85% din orele cu smog, cu alarme false în 3,2% din celelalte ore. R² a fost 0,93 în test: senzorii cetățenilor cresc și scad odată cu stațiile oficiale, doar la un nivel mai mic.</p>",
+        "<p>Limite: factorul vine dintr-o singură lună de toamnă și se poate schimba iarna, pe ceață, când senzorii arată mai mult. Îl verificăm din nou când revin datele oficiale. Senzorii sunt ai voluntarilor și se pot opri: dacă într-o oră raportează mai puțin de 5, ora aceea rămâne goală.</p>",
+        "{live:citizen}",
+      ], "citizen"],
       ["Prognoza pentru noapte", [
         "<p>Pornim de la valoarea măsurată lângă tine și urmăm forma prognozei SILAM. Diferența dintre măsurătoare și prognoză scade treptat și dispare în aproximativ 6 ore.</p>",
         "<p>Corectăm prognoza cu diferența ei tipică față de stații din ultima săptămână (mediana diferențelor, cel mult ±10 µg/m³). Ținem cont și de cât de diferită a fost zona ta față de restul orașului în ultima zi, de exemplu lângă un bulevard aglomerat (între 0,6 și 1,6 ori).</p>",
@@ -140,6 +157,13 @@ const T = {
     ],
     fresh: "Datele se actualizează o dată pe oră. Ultima actualizare: {g} (ora României), cu măsurători până la {m}.",
     dropped: "În ultima săptămână am eliminat {z} valori zero sau negative, {s} valori blocate și {p} vârfuri izolate.",
+    droppedCitizen: "În ultima săptămână am eliminat, la senzorii cetățenilor, {z} valori zero sau negative, {s} valori blocate și {p} vârfuri izolate.",
+    citizenNow: "Acum pagina folosește senzorii cetățenilor: {n} senzori în ultima oră. Ultima măsurătoare oficială primită: {d}.",
+    citizenNowNone: "Acum pagina folosește senzorii cetățenilor: {n} senzori în ultima oră. Nu am primit nicio măsurătoare oficială în ultima săptămână.",
+    officialNow: "Acum pagina folosește stațiile oficiale.",
+    factorStart: "Factorul senzorilor acum: {f}, valoarea de pornire (19 octombrie – 21 noiembrie 2026).",
+    factorRolling: "Factorul senzorilor acum: {f}, din ultimele {n} ore în care au măsurat amândouă ({a} – {b}).",
+    stationsCitizen: "Acum datele oficiale întârzie, așa că pagina folosește senzorii cetățenilor (vezi mai sus).",
     bias: "Corecția de acum: {list}.",
     biasItem: "{city} {v} µg/m³ {p}",
     stHead: ["Stația", "Tip", "Măsoară"],
@@ -151,12 +175,15 @@ const T = {
     pageTitle: "How we estimate the air · Adia",
     back: "← The air near you",
     title: "How we estimate the air",
-    lead: "The “air near you” page has no sensors of its own. It uses the official stations' measurements and a public forecast, checks them and combines them. Here is everything we do, and how accurate it is.",
+    lead: "The “air near you” page has no sensors of its own. It uses the official stations' measurements and a public forecast, checks them and combines them. When the official data is late, it uses citizen sensors instead. Here is everything we do, and how accurate it is.",
     s: [
       ["Where the data comes from", [
         `<p><b>Measurements:</b> the stations of Romania's National Air Quality Monitoring Network, run by the National Environmental Protection Agency (ANPM). We download them from the ${EEA}European Environment Agency</a> (${CCBY} licence). They are provisional hourly values: they arrive 1–3 hours late, and the network may still correct them.</p>`,
         `<p><b>Forecast:</b> the Finnish Meteorological Institute's ${FMI}SILAM</a> model (${CCBY} licence), for one point in central Bucharest, two days ahead.</p>`,
+        `<p><b>Backup:</b> when the official data is late, the citizen sensors of the ${SC("en")}Sensor.Community</a> network (${DBCL} licence). Details below.</p>`,
         `<p><b>Area:</b> Bucharest only, for now. The advice is based on fine particles (PM2.5).</p>`,
+        `<p><b>Neighbourhood names</b> in the station list: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL licence).</p>`,
+        "<p>Adia is an independent project, not affiliated with any of these organisations.</p>",
         "{live:fresh}",
       ]],
       ["What we filter out", [
@@ -180,6 +207,18 @@ const T = {
         "<p>At the smog limit, the estimate correctly flagged 82% of the hidden station's smog hours and gave a false alarm in 2.5% of the hours without smog.</p>",
         "<p>Near the limit, even official stations disagree: in the hours when one of two stations is above 25 µg/m³, both are above it only about 55–60% of the time. That's why we write “smog likely”, not “smog for sure”.</p>",
       ]],
+      ["When the official data is late: citizen sensors", [
+        `<p>The official readings reach us through the European Environment Agency, and that copy sometimes stops for days, even while the stations keep measuring (it stopped on 23 November 2026). When the newest official reading is more than 4 hours old, the page uses the citizen sensors of the ${SC("en")}Sensor.Community</a> network instead: low-cost sensors that volunteers put up at home. Their data is free to use, under the ${DBCL} licence. When the official data is back, the page switches back by itself.</p>`,
+        "<p>We take every outdoor sensor within 15 km of central Bucharest, average its readings for each hour, and filter out wrong values with the same rules as for the official stations. Then we keep the median of the sensors, which a single faulty sensor can't pull far, and only for hours with at least 5 sensors. We publish only that median, never where a sensor is, because most of them are at people's homes. So while we use the sensors, the value is the same for the whole city, and a busy boulevard near you doesn't show.</p>",
+        "<p>Low-cost sensors read lower than the official instruments. From 19 October to 21 November 2026 (816 hours), the sensors' median was on average 0.78 of the official stations' median, so we started with a factor of 1.29. Since then, the factor is worked out again every hour from the latest 30 days' worth of hours in which both the official stations and the sensors measured (once there are at least 7 days of them). During a long gap in the official data, it keeps the last factor it had. The gap depends on humidity: in dry air they read about half, in fog almost as much as the stations. We also tried a separate factor for each humidity level, but it was only slightly better.</p>",
+        `<div class="tbl stack"><table><thead><tr><th scope="col">Compared with the official stations' median</th><th scope="col" class="n">Typical error</th><th scope="col" class="n">Smog hours caught</th><th scope="col" class="n">False alarms</th></tr></thead><tbody>
+          <tr><td>Sensors' median, uncorrected</td><td class="n">5.6 µg/m³</td><td class="n">58%</td><td class="n">0%</td></tr>
+          <tr><td>Sensors' median, corrected</td><td class="n">3.6 µg/m³</td><td class="n">88%</td><td class="n">0.5%</td></tr>
+        </tbody></table></div>`,
+        "<p class=\"small\">To keep the test fair, we worked out the factor from 19 October – 10 November only, and checked it on 10–21 November (272 hours, 52 of them with smog). False alarms are hours without smog at the stations in which the sensors showed smog. Over the whole period, with the starting factor of 1.29, the typical error was 3.8 µg/m³ and it caught 85% of the smog hours, with false alarms in 3.2% of the other hours. R² was 0.93 in the test: the citizen sensors rise and fall with the official stations, only at a lower level.</p>",
+        "<p>Limits: the factor comes from a single autumn month and may change in winter fog, when the sensors read higher. We'll check it again when the official data is back. The sensors belong to volunteers and can go offline: if fewer than 5 report in an hour, that hour stays empty.</p>",
+        "{live:citizen}",
+      ], "citizen"],
       ["Tonight's forecast", [
         "<p>We start from the value measured near you and follow the shape of the SILAM forecast. The gap between measurement and forecast fades out over about 6 hours.</p>",
         "<p>We correct the forecast by its typical gap to the stations over the last week (the median gap, at most ±10 µg/m³). We also take into account how your area compared with the rest of the city over the last day, for example near a busy boulevard (between 0.6 and 1.6 times).</p>",
@@ -203,6 +242,13 @@ const T = {
     ],
     fresh: "The data is updated once an hour. Last update: {g} (Romanian time), with measurements up to {m}.",
     dropped: "Over the last week we filtered out {z} zero or negative values, {s} stuck values and {p} isolated peaks.",
+    droppedCitizen: "Over the last week we filtered out, from the citizen sensors, {z} zero or negative values, {s} stuck values and {p} isolated peaks.",
+    citizenNow: "Right now the page uses the citizen sensors: {n} sensors in the last hour. The last official reading we received: {d}.",
+    citizenNowNone: "Right now the page uses the citizen sensors: {n} sensors in the last hour. We haven't received any official reading in the last week.",
+    officialNow: "Right now the page uses the official stations.",
+    factorStart: "The citizen sensors' factor right now: {f}, the starting value (19 October – 21 November 2026).",
+    factorRolling: "The citizen sensors' factor right now: {f}, from the last {n} hours when both measured ({a} – {b}).",
+    stationsCitizen: "The official data is late right now, so the page uses the citizen sensors instead (see above).",
     bias: "The correction right now: {list}.",
     biasItem: "{city} {v} µg/m³ {p}",
     stHead: ["Station", "Type", "Measures"],
@@ -212,7 +258,7 @@ const T = {
   },
 };
 
-let D = null, failed = false, lang = "ro";
+let D = null, failed = false, lang = "ro", scrolled = false;
 const $ = id => document.getElementById(id);
 const esc = AC.esc;
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (o[k] ?? ""));
@@ -222,10 +268,10 @@ const when = iso => new Intl.DateTimeFormat(lang === "ro" ? "ro-RO" : "en-GB", {
 function live(key) {
   const L = T[lang];
   if (!D) return failed && key === "fresh" ? `<p class="live">${esc(L.noData)}</p>` : "";
-  if (key === "fresh") return `<p class="live">${esc(fill(L.fresh, { g: when(D.generated), m: when(Date.parse(D.latest) + 3600e3) }))}</p>`;
+  if (key === "fresh") return `<p class="live">${esc(fill(L.fresh, { g: when(D.generated), m: when(Math.min(Date.parse(D.latest) + 3600e3, D.source === "citizen" ? Date.parse(D.generated) : Infinity)) }))}</p>`;
   if (key === "dropped") {
     const d = D.dropped || {};
-    return `<p class="live">${esc(fill(L.dropped, { z: d.zero_or_negative ?? 0, s: d.stuck ?? 0, p: d.spike ?? 0 }))}</p>`;
+    return `<p class="live">${esc(fill(D.source === "citizen" ? L.droppedCitizen : L.dropped, { z: d.zero_or_negative ?? 0, s: d.stuck ?? 0, p: d.spike ?? 0 }))}</p>`;
   }
   if (key === "bias") {
     const items = D.areas.map(a => {
@@ -234,6 +280,16 @@ function live(key) {
     });
     return `<p class="live">${esc(fill(L.bias, { list: items.join("; ") }))}</p>`;
   }
+  if (key === "citizen") {
+    const n = (D.citizen || {}).sensors ?? 0, cf = D.citizen_factor;
+    const mode = D.source !== "citizen" ? L.officialNow
+      : D.official_latest ? fill(L.citizenNow, { n, d: when(Date.parse(D.official_latest) + 3600e3) }) : fill(L.citizenNowNone, { n });
+    const dm = iso => new Intl.DateTimeFormat(lang === "ro" ? "ro-RO" : "en-GB", { timeZone: "Europe/Bucharest", day: "numeric", month: "long" }).format(new Date(iso));
+    const fac = !cf ? "" : cf.basis ? fill(L.factorRolling, { f: nf(cf.factor, 2), n: cf.basis.hours, a: dm(cf.basis.from), b: dm(cf.basis.to) })
+      : fill(L.factorStart, { f: nf(cf.factor, 2) });
+    return `<p class="live">${esc([mode, fac].filter(Boolean).join(" "))}</p>`;
+  }
+  if (key === "stations" && D.source === "citizen") return `<p class="live">${esc(L.stationsCitizen)}</p>`;
   if (key === "stations") {
     const num = s => Number((/\d+/.exec(s.name) || [999])[0]);
     const list = [...D.stations].sort((a, b) => (a.area === b.area ? num(a) - num(b) : a.area === "bucharest" ? -1 : 1));
@@ -250,12 +306,14 @@ function render() {
   const L = T[lang];
   $("content").innerHTML =
     `<div><a class="back" href="aer.html">${esc(L.back)}</a><h1>${esc(L.title)}</h1><p class="lead">${esc(L.lead)}</p></div>` +
-    L.s.map(([h, parts], i) => `<section aria-labelledby="s${i}"><h2 id="s${i}">${esc(h)}</h2>${parts.map(p => (p.startsWith("{live:") ? live(p.slice(6, -1)) : p)).join("")}</section>`).join("");
+    L.s.map(([h, parts, id], i) => `<section${id ? ` id="${id}"` : ""} aria-labelledby="s${i}"><h2 id="s${i}">${esc(h)}</h2>${parts.map(p => (p.startsWith("{live:") ? live(p.slice(6, -1)) : p)).join("")}</section>`).join("");
   document.querySelectorAll(".stack table").forEach(t => {   // column names for the stacked phone layout
     const hs = [...t.querySelectorAll("thead th")].map(th => th.textContent);
     t.querySelectorAll("tbody tr").forEach(tr => [...tr.children].forEach((td, i) => td.setAttribute("data-label", hs[i] || "")));
   });
   AC.carry();
+  const target = !scrolled && location.hash.length > 1 && !["#en", "#ro"].includes(location.hash) && document.getElementById(location.hash.slice(1));
+  if (target && (D || failed)) { target.scrollIntoView(); scrolled = true; }   // after the data, which changes the height above
 }
 
 function setLang(l, save) {

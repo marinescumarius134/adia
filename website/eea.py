@@ -10,6 +10,7 @@ API: https://eeadmz1-downloads-api-appservice.azurewebsites.net/swagger/index.ht
 
 from __future__ import annotations
 
+import os
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,7 +22,8 @@ from urllib3.util.retry import Retry
 
 API = "https://eeadmz1-downloads-api-appservice.azurewebsites.net"
 POLLUTANTS = {"pm25": ("PM2.5", 6001), "pm10": ("PM10", 5)}   # our name -> (EEA notation, EEA pollutant code)
-USER_AGENT = "adia-air-job/1.0 (hourly outdoor air page)"
+# Sensor.Community asks clients to say who they are: the site's public address, when the workflow sets SITE_URL
+USER_AGENT = "adia-air-job/1.0 (hourly outdoor air page" + (f"; +{os.environ['SITE_URL'].strip()}" if os.environ.get("SITE_URL", "").strip() else "") + ")"
 
 _session: requests.Session | None = None
 

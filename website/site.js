@@ -4,6 +4,7 @@
 window.SITE = {
   operator: "Marius-Daniel Marinescu",   // the person (or company) that runs the site
   contact: "",    // a public contact email; best a dedicated address, not your personal one
+  instagram: "adiahome_",   // the handle, without @; a plain link only, nothing from Instagram loads on the site
 };
 
 window.AC = (() => {
@@ -55,6 +56,12 @@ window.AC = (() => {
   }
   const emailOk = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s).trim());
 
+  /* the Instagram profile (window.SITE.instagram); the buttons marked data-ig get its address, or hide without one */
+  const igUrl = () => (/^[a-z0-9._]{1,30}$/i.test((window.SITE || {}).instagram || "") ? `https://www.instagram.com/${window.SITE.instagram}/` : "");
+  function igLinks(root) {
+    (root || document).querySelectorAll("a[data-ig]").forEach(a => { const u = igUrl(); if (u) a.href = u; else a.hidden = true; });
+  }
+
   /* footer line: who runs the site, contact, the air page (not on the air page itself), privacy, method */
   function siteLine(lang, here) {
     const s = window.SITE || {}, ro = lang !== "en";
@@ -63,7 +70,15 @@ window.AC = (() => {
       : (ro ? "Datele administratorului site-ului se completează înainte de lansare." : "The site operator's details are added before launch.");
     const mail = s.contact && emailOk(s.contact) ? ` · <a href="mailto:${esc(s.contact)}">${esc(s.contact)}</a>` : "";
     const air = here === "aer" ? "" : ` · <a href="aer.html#${ro ? "ro" : "en"}">${ro ? "Aerul de lângă tine" : "Air near you"}</a>`;
-    return `${who}${mail}${air} · <a href="confidentialitate.html">${ro ? "Confidențialitate" : "Privacy"}</a> · <a href="metoda.html">${ro ? "Cum estimăm" : "How we estimate"}</a>`;
+    const ig = igUrl() ? ` · <a href="${igUrl()}" rel="noopener">Instagram</a>` : "";
+    // The privacy page is off for now (no forms, so the site collects nothing). To bring it back, put
+    // this back between ${ig} and the method link, and uncomment it in build.py:
+    //   · <a href="confidentialitate.html">${ro ? "Confidențialitate" : "Privacy"}</a>
+    // what the site keeps (the browser storage is only "adia-lang" and "adia-spot"; nothing else is stored)
+    const note = ro
+      ? "Fără cookie-uri și fără urmărire. Site-ul păstrează în browserul tău doar limba și zona alese de tine; Netlify, furnizorul nostru de găzduire, păstrează jurnale tehnice obișnuite, pentru securitate."
+      : "No cookies or tracking. The site saves only your language and area choice, in your browser; our host, Netlify, keeps standard technical logs for security.";
+    return `${note}<br>${who}${mail}${air}${ig} · <a href="metoda.html">${ro ? "Cum estimăm" : "How we estimate"}</a>`;
   }
 
   /* after the double opt-in link: Brevo sends people to ...?confirmat=1 */
@@ -96,5 +111,5 @@ window.AC = (() => {
     box.setAttribute("aria-label", L.aria(v, L.names[i].toLowerCase()));
   }
 
-  return { store, esc, variant, source, carry, stamp, post, live, emailOk, siteLine, confirmed, co2Level, co2Scale };
+  return { store, esc, variant, source, carry, stamp, post, live, emailOk, igUrl, igLinks, siteLine, confirmed, co2Level, co2Scale };
 })();

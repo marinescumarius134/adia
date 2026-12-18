@@ -4,6 +4,8 @@ Sources (all free for this use, with credit on the page):
   * now:      official stations of Romania's national air-quality monitoring network, through the
               European Environment Agency's Air Quality Download Service (CC BY). These are
               provisional (unverified) values. Fetched by eea.py next to this file.
+  * backup:   when the newest official reading is over OFFICIAL_MAX_AGE_H old, the corrected median of the
+              Sensor.Community citizen sensors (DbCL 1.0) instead; see sensor_community.py. The page says so.
   * forecast: FMI SILAM Europe air-quality forecast (CC BY 4.0), one point per area, from FMI's
               public THREDDS server (no account).
 
@@ -12,6 +14,7 @@ and starts the forecast from that local reading. Nothing about the visitor is se
 
     python air_job.py                    # write data/air.json
     python air_job.py --refresh-stations # rebuild data/stations.json (needs the aq-compare app next to this folder)
+    python air_job.py --source citizen   # test the backup even while the official data is fine
 """
 
 from __future__ import annotations
@@ -29,11 +32,14 @@ import numpy as np
 import polars as pl
 
 import eea
+import sensor_community
 from eea import http
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
 STATIONS = DATA / "stations.json"
+STORE = HERE / "cache" / "sensor_community.json"   # the citizen sensors' recent hours; the workflow keeps it between runs
+OFFICIAL_MAX_AGE_H = 4   # newest official reading older than this: use the citizen sensors (the page warns from 4 h too)
 SILAM = "https://thredds.silam.fmi.fi/thredds/ncss/grid/silam_europe_v6_1/silam_europe_v6_1_best.ncd"
 SILAM_VARS = {"pm25": "cnc_PM2_5", "pm10": "cnc_PM10"}
 NOMINATIM = "https://nominatim.openstreetmap.org/reverse"
@@ -99,14 +105,14 @@ def refresh_stations() -> None:
 # ---------------------------------------------------------------- quality control
 
 
-def clean(meas: pl.DataFrame, rows: list[dict]) -> tuple[pl.DataFrame, dict[str, int]]:
+def clean(meas: pl.DataFrame, area_of: dict[str, str]) -> tuple[pl.DataFrame, dict[str, int]]:
     """Drop readings that are very likely wrong. The values are provisional, so the network has not checked them yet.
+    The same rules apply to the citizen sensors. area_of: station_id -> area name.
 
     * zero or negative: below what the instruments can resolve, or a fault
     * stuck: the same value 6 hours or more in a row
     * spike: more than 3x the median of the area's other stations that hour, plus 30 µg/m³
     """
-    area_of = {f"eea:{r['code']}": r["area"] for r in rows}
     df = meas.with_columns(pl.col("station_id").replace_strict(area_of, default=None).alias("area")).sort("station_id", "pollutant", "ts")
     n0 = df.height
     df = df.filter(pl.col("value") > 0)
@@ -173,31 +179,85 @@ def bias(obs_median: dict[datetime, float], forecast: list[tuple[datetime, float
 # ---------------------------------------------------------------- main
 
 
+def newest_hour(meas: pl.DataFrame, n_stations: int) -> datetime:
+    """The newest hour with at least half of the stations reporting (or simply the newest, if none has that many)."""
+    per_hour = meas.group_by("ts").agg(pl.col("station_id").n_unique().alias("n"))
+    ok = per_hour.filter(pl.col("n") >= max(1, n_stations / 2))
+    return (ok if ok.height else per_hour)["ts"].max()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--refresh-stations", action="store_true")
     ap.add_argument("--out", default=str(DATA / "air.json"))
+    ap.add_argument("--store", default=str(STORE), help="the citizen sensors' recent hours, kept between runs")
+    ap.add_argument("--source", choices=["auto", "citizen"], default="auto", help="citizen: use the backup even if the official data is fine")
     args = ap.parse_args()
     if args.refresh_stations:
         refresh_stations()
 
     rows = json.loads(STATIONS.read_text(encoding="utf-8"))
+    home = AREAS[0]   # Bucharest: the only area, and the citizen sensors are only fetched for it
 
     now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
-    meas = eea.fetch({r["code"] for r in rows}, ["pm25", "pm10"], now - timedelta(hours=SCALE_H + 6), now + timedelta(hours=1))
-    if meas.is_empty():
-        raise SystemExit("EEA returned no readings: keeping the previous page live")
-    meas, dropped = clean(meas, rows)   # times are plain UTC from here on (no time-zone database needed)
+    start, end = now - timedelta(hours=SCALE_H + 6), now + timedelta(hours=1)
+    plain = lambda t: t.astimezone(timezone.utc).replace(tzinfo=None)  # noqa: E731  (times are plain UTC from here on)
 
-    per_hour = meas.group_by("ts").agg(pl.col("station_id").n_unique().alias("n"))
-    ok = per_hour.filter(pl.col("n") >= max(1, len(rows) / 2))
-    last = (ok if ok.height else per_hour)["ts"].max()  # newest hour with at least half of the stations
+    # the citizen sensors: recorded every hour, so the backup has a history when it's needed
+    store_path = Path(args.store)
+    store = sensor_community.load(store_path)
+    try:
+        print(f"  sensor.community: {sensor_community.record_live(store, home['lat'], home['lon'], home['radius_km'])} outdoor PM2.5 sensors now", flush=True)
+    except Exception as e:  # the official data doesn't need them
+        print(f"Sensor.Community live data failed: {e}", file=sys.stderr)
+
+    try:
+        meas = eea.fetch({r["code"] for r in rows}, ["pm25", "pm10"], start, end)
+    except Exception as e:  # the backup may still work
+        print(f"EEA download failed: {e}", file=sys.stderr)
+        meas = pl.DataFrame()
+    official_last = None
+    if not meas.is_empty():
+        meas, dropped = clean(meas, {f"eea:{r['code']}": r["area"] for r in rows})
+        official_last = newest_hour(meas, len(rows))
+    official_ok = official_last is not None and plain(now) - (official_last + timedelta(hours=1)) <= timedelta(hours=OFFICIAL_MAX_AGE_H)
+
+    # the citizen sensors' last week (complete days from the archive), cleaned like the stations;
+    # with official data alongside, it also keeps their correction factor up to date
+    print(f"  sensor.community: {sensor_community.backfill(store, now)} archive files read", flush=True)
+    sc = sensor_community.readings(store, plain(start), plain(end))
+    if not sc.is_empty():
+        sc, sc_dropped = clean(sc, {sid: home["name"] for sid in sc["station_id"].unique().to_list()})
+        if official_last is not None:
+            print(f"  sensor.community: {sensor_community.learn(store, meas, sc)} hours with official data alongside", flush=True)
+    factor, factor_basis = sensor_community.factor(store)
+    basis_text = "the starting value" if factor_basis is None else f"from {factor_basis['hours']} hours with both"
+    print(f"  sensor.community: correction factor {factor} ({basis_text})", flush=True)
+
+    source = "official"
+    if (not official_ok or args.source == "citizen") and not sc.is_empty():
+        print(f"  official data {'missing' if official_last is None else f'up to {official_last:%Y-%m-%d %H}:00 UTC'}: trying the citizen sensors", flush=True)
+        sc_med = sensor_community.median(sc, factor)
+        if sc_med.height and (official_last is None or sc_med["ts"].max() > official_last or args.source == "citizen"):
+            source, dropped = "citizen", sc_dropped
+    sensor_community.save(store, store_path, now)
+    if source == "official" and official_last is None:
+        raise SystemExit("No readings from the EEA or from Sensor.Community: keeping the previous page live")
+
+    if source == "official":
+        sid_of = lambda r: f"eea:{r['code']}"  # noqa: E731
+        last = official_last
+    else:   # one city-wide "station": the corrected median of the citizen sensors (never a sensor's own place)
+        rows = [dict(code="sensor.community", name="Sensor.Community", place=None, type="citizen", lat=home["lat"], lon=home["lon"], area=home["name"])]
+        sid_of = lambda r: "sc:median"  # noqa: E731
+        meas = sc_med.select(pl.lit("sc:median").alias("station_id"), pl.lit("pm25").alias("pollutant"), "ts", "value")
+        last = sc_med["ts"].max()
     axis = [last - timedelta(hours=PAST_H - 1 - i) for i in range(PAST_H)]  # readings: 48 h up to `last`
     faxis = [last - timedelta(hours=PAST_H - 1 - i) for i in range(PAST_H + AHEAD_H)]  # forecast: same start, 48 h further
 
     out_stations = []
     for r in rows:
-        sid = f"eea:{r['code']}"
+        sid = sid_of(r)
         entry = dict(code=r["code"], name=r["name"], place=r.get("place"), type=r.get("type"), lat=r["lat"], lon=r["lon"], area=r["area"])
         for p in ("pm25", "pm10"):
             vals = series(meas.filter((pl.col("station_id") == sid) & (pl.col("pollutant") == p)), axis)
@@ -208,7 +268,7 @@ def main() -> None:
 
     areas = []
     for a in AREAS:
-        here = {f"eea:{r['code']}" for r in rows if r["area"] == a["name"]}
+        here = {sid_of(r) for r in rows if r["area"] == a["name"]}
         has = {p for p in ("pm25", "pm10") if any(s.get(p) for s in out_stations if s["area"] == a["name"])}
         main_p = "pm25" if "pm25" in has else "pm10"  # PM10 only if no PM2.5 station reports
         area = dict(name=a["name"], label=LABELS.get(a["name"], a["name"].capitalize()), lat=a["lat"], lon=a["lon"],
@@ -230,6 +290,12 @@ def main() -> None:
         generated=iso(datetime.now(timezone.utc)),
         latest=iso(last),
         start=iso(axis[0]),  # start (UTC) of the hour of the first value in every series; one value per hour
+        source=source,       # "official", or "citizen" while the official data is late
+        official_latest=iso(official_last) if official_last else None,   # start of the newest official hour (null: none in a week)
+        citizen=dict(sensors=int(sc_med.filter(pl.col("ts") == last)["n"][0]), factor=factor) if source == "citizen" else None,
+        # the citizen sensors' correction now; basis null = the starting value (19 Oct - 21 Nov 2026), else
+        # {hours, from, to}: the latest hours with both official and citizen data that it was worked out from
+        citizen_factor=dict(factor=factor, basis=factor_basis),
         limits=LIMITS,
         bands={p: [[None if math.isinf(hi) else hi, label] for hi, label in EAQI[p]] for p in ("pm25", "pm10")},
         dropped=dropped,
@@ -240,7 +306,7 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     n_now = sum(1 for s in out_stations for p in ("pm25", "pm10") if s.get(p) and s[p][-1] is not None)
-    print(f"wrote {out}: latest hour {iso(last)}, {len(out_stations)} stations ({n_now} readings that hour), "
+    print(f"wrote {out}: {source} data, latest hour {iso(last)}, {len(out_stations)} stations ({n_now} readings that hour), "
           f"forecast for {sum(a['forecast'] is not None for a in areas)}/{len(areas)} areas, "
           f"bias {[a['bias'] for a in areas]}, dropped {dropped}, {out.stat().st_size // 1024} KB")
 

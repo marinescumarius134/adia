@@ -11,7 +11,7 @@
   # on GitHub, so changing them alone doesn't redeploy. When there is no earlier build, Netlify sets
   # CACHED_COMMIT_REF to the current commit; same for "Trigger deploy" on an already built commit. Both must
   # build (first deploy; new variables or form detection), so equal refs never skip.
-  ignore = "test -n \"$CACHED_COMMIT_REF\" && test \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)air_job.py' ':(exclude)eea.py' ':(exclude)smog_alert.py' ':(exclude)README.md' ':(exclude)email'"
+  ignore = "test -n \"$CACHED_COMMIT_REF\" && test \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)air_job.py' ':(exclude)eea.py' ':(exclude)sensor_community.py' ':(exclude)smog_alert.py' ':(exclude)README.md' ':(exclude)email'"
 
 [functions]
   node_bundler = "esbuild"
