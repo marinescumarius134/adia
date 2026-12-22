@@ -67,6 +67,7 @@ header.top.wrap { max-width: 1080px; }
 .pick button, .pick select { font: 500 1rem var(--font-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; min-height: 44px; padding: 8px 14px; cursor: pointer; max-width: 100%; }
 .where { font-size: 0.95rem; color: var(--fg-2); min-height: 1.5em; }
 .where .note2 { display: block; margin-top: 4px; }
+.where .note2 a { color: var(--fg-2); }
 
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: clamp(16px, 3.5vw, 26px); display: grid; gap: 12px; min-width: 0; }
 .card h2 { font-size: 1.2rem; font-weight: 700; }
@@ -147,9 +148,16 @@ header.top.wrap { max-width: 1080px; }
 .msg { padding: 14px 16px; border-radius: 12px; background: var(--warn-bg); border: 1px solid var(--warn); }
 
 details.method { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 4px clamp(16px, 3.5vw, 26px); }
-details.method summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
-details.method ul { margin: 4px 0 12px; padding-left: 1.2em; display: grid; gap: 8px; color: var(--fg-2); }
-details.method .more { margin: 0 0 16px; }
+details.method summary { cursor: pointer; font-weight: 600; min-height: 48px; display: flex; align-items: center; gap: 12px; list-style: none; }
+details.method summary::-webkit-details-marker { display: none; }
+details.method summary::before { content: ""; width: 7px; height: 7px; flex: none; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.15s; }
+details.method[open] summary::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { details.method summary::before { transition: none; } }
+.det { display: grid; gap: 28px; padding: 8px 0 18px; }
+.det section { display: grid; gap: 12px; min-width: 0; }
+.det h2 { font-size: 1.1rem; font-weight: 700; }
+#method { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; color: var(--fg-2); }
+details.method .more { margin: 0; }
 details.method .more a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 
 .alert form { display: grid; gap: 12px; }
@@ -204,6 +212,13 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
     <p class="small" data-i18n="fcNote">Prognoza poate greși, mai ales pentru orele mai îndepărtate. Mai verifică o dată seara.</p>
   </section>
 
+  <!-- the chart, open (the home page draws the same one, shorter: site.js, AC.air.chart) -->
+  <section class="card" id="chart-card" aria-labelledby="chart-h">
+    <h2 class="label" id="chart-h" data-i18n="chartTitle">Ultimele 24 de ore și următoarele 36</h2>
+    <div class="chart" id="chart"></div>
+    <div class="key" id="key"></div>
+  </section>
+
   <!-- FORMS OFF for now (18 Dec 2026): no sign-ups, contact through Instagram. To bring them back, see
      "Forms and privacy page" in TODO.md.
   <section class="card alert" aria-labelledby="alert-h">
@@ -225,17 +240,6 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
   </section>
   -->
 
-  <section class="card" aria-labelledby="chart-h">
-    <h2 id="chart-h" data-i18n="chartTitle">Ultimele 24 de ore și următoarele 36</h2>
-    <div class="chart" id="chart"></div>
-    <div class="key" id="key"></div>
-  </section>
-
-  <section class="card" aria-labelledby="st-h">
-    <h2 id="st-h" data-i18n="stTitle">Stațiile oficiale cele mai apropiate</h2>
-    <ul class="stations" id="stations"></ul>
-  </section>
-
   <section class="card bedroom" aria-labelledby="bed-title">
     <div class="label" data-i18n="bedLabel">Înăuntru</div>
     <h2 id="bed-title" data-i18n="bedTitle">Aerul de afară e doar jumătate din poveste. Ce respiri în dormitor?</h2>
@@ -252,10 +256,21 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
     <a class="btn" data-ig rel="noopener" data-i18n="igBtn">Urmărește Adia pe Instagram</a>
   </section>
 
-  <details class="method">
-    <summary data-i18n="mTitle">Cum calculăm</summary>
-    <ul id="method"></ul>
-    <p class="more"><a href="metoda.html" data-i18n="mMore">Toate detaliile și cifrele despre precizie →</a></p>
+  <!-- the details, folded: the stations, the European index and how it's calculated -->
+  <details class="method" id="details">
+    <summary data-i18n="detTitle">Detalii: stațiile și cum calculăm</summary>
+    <div class="det">
+      <section aria-labelledby="st-h">
+        <h2 id="st-h" data-i18n="stTitle">Stațiile oficiale cele mai apropiate</h2>
+        <ul class="stations" id="stations"></ul>
+        <p class="note" id="index"></p>
+      </section>
+      <section aria-labelledby="m-h">
+        <h2 id="m-h" data-i18n="mTitle">Cum calculăm</h2>
+        <ul id="method"></ul>
+        <p class="more"><a href="metoda.html" data-i18n="mMore">Toate detaliile și cifrele despre precizie →</a></p>
+      </section>
+    </div>
   </details>
 </main>
 
@@ -281,14 +296,12 @@ const SPOTS = [
 ];
 const EAQI_RO = { "Good": "Bun", "Fair": "Acceptabil", "Moderate": "Moderat", "Poor": "Rău", "Very poor": "Foarte rău", "Extremely poor": "Extrem de rău" };
 const NAME = { pm25: "PM2.5", pm10: "PM10" };
-const MAX_KM = 50;       // farther than this from every station: no advice
-const STALE_H = 4;       // warn when the newest reading is older than this (normally 1-3 h)
-const DEAD_H = 8;        // no advice when it is older than this
+// the estimate, its limits (MAX_KM, STALE_H, DEAD_H) and tonight's plan are in site.js (AC.air), shared with the home page
 
 const T = {
   ro: {
     pageTitle: "Aerul de lângă tine · Adia",
-    intro: `Dacă e bine să deschizi geamul acum și cum arată noaptea, după stațiile oficiale din București. Gratuit, de la <a href="index.html#ro">Adia</a>, ecranul de noptieră care îți spune când să aerisești.`,
+    intro: `Geam deschis sau închis, acum și la noapte, în zona ta din București. Gratuit, de la <a href="index.html#ro">Adia</a>, ecranul de noptieră care îți spune când să aerisești.`,
     title: "Aerul de lângă tine", locate: "Folosește locația mea", spotLabel: "Zona", nowLabel: "Afară, acum",
     tonightLabel: "La noapte", chartTitle: "Ultimele 24 de ore și următoarele 36",
     stTitle: "Stațiile oficiale cele mai apropiate", stTitle1: "Stația oficială cea mai apropiată",
@@ -308,16 +321,17 @@ const T = {
     nowLabelOld: "Afară, la ultima măsurătoare", dGoodOld: "La ultima măsurătoare, aerul de afară era bun.",
     dWarnOld: "La ultima măsurătoare, aerul de afară era moderat poluat: dacă aerisești, doar 5 minute.", dBadOld: "La ultima măsurătoare, afară era smog.",
     dNone: "Ultima măsurătoare e prea veche ca să-ți dăm un sfat. Revino mai târziu.",
-    factValue: "{p}: <b>{v} µg/m³</b> (pragurile Adia: bun sub {a}, smog peste {b})",
-    factWhen: "Măsurat între {a} și {b}, {ago} · valori provizorii",
-    factIndex: "Indicele european: <b>{i}</b> ({n} din 6)",
+    factValue: "{p}: <b>{v} µg/m³</b> · bun sub {a}, smog peste {b}",
+    factWhen: "Măsurat între {a} și {b}, {ago}",
+    factIndex: "Indicele european de calitate a aerului, la ultima măsurătoare: <b>{i}</b> ({n} din 6).",
     ago0: "acum mai puțin de o oră", ago1: "acum o oră", agoN: n => `acum ${n} ${n % 100 >= 20 ? "de " : ""}ore`,
-    pEvening: "Seara, până la 22", pNight: "Noaptea, 22–07", pMorning: "Dimineața, 07–10", pNow: "Până la 07",
+    pEvening: "Seara, până la 22", pNight: "Noaptea, 22–07", pMorning: "Dimineața, 07–10", morningShut: "Dimineața, între 7 și 10, se anunță smog: închide geamul.", pNow: "Până la 07",
     lv: { good: "bun", warn: "moderat", bad: "smog", none: "fără date" },
     nightGood: "Aer bun toată noaptea.", nightGoodSub: "Aerul de afară rămâne bun: poți lăsa geamul întredeschis.",
     nightWarn: "Aer moderat la noapte, mai ales între {a} și {b}.", nightBad: "Smog probabil la noapte, între {a} și {b}.",
     nightWarnAll: "Aer moderat toată noaptea.", nightBadAll: "Smog probabil toată noaptea.", shutAll: "Ține geamul închis și seara, și noaptea.",
-    shutNight: "Noaptea, ține geamul închis.",
+    shutNight: "Noaptea, ține geamul închis.", sleepShut: "Noaptea, nu dormi cu geamul deschis.",
+    nowOk: "Acum e un moment bun să aerisești.",
     bestAt: "Cel mai bun moment să aerisești: {a}–{b}.", anyTime: "Poți aerisi oricând până la 22:00.",
     shortAt: "Dacă aerisești, fă-o scurt, în jurul orei {a}.", noAir: "Și seara e mai bine să ții geamul închis.",
     noForecast: "Prognoza nu e disponibilă acum.", noForecastSub: "Verifică valoarea de acum înainte să deschizi geamul.",
@@ -347,7 +361,7 @@ const T = {
     thanks: "Mulțumim, ți-am păstrat adresa. Când pornesc alertele, primul e-mail îți va cere s-o confirmi.",
     failed: "Nu am putut trimite formularul. Încearcă din nou peste un minut.",
     mMore: "Toate detaliile și cifrele despre precizie →",
-    mTitle: "Cum calculăm",
+    mTitle: "Cum calculăm", detTitle: "Detalii: stațiile și cum calculăm",
     method: [
       "Valoarea de lângă tine e o medie a stațiilor oficiale din zonă, în care stațiile mai apropiate contează mai mult. Într-un test de o lună, eroarea tipică a fost de circa 3,5 µg/m³ în zonele bine acoperite de stații și de circa 6 µg/m³ la marginea orașului.",
       "Măsurătorile ajung cu 1–3 ore întârziere și sunt provizorii. Eliminăm valorile zero sau negative, cele blocate pe aceeași cifră 6 ore și vârfurile izolate mult peste stațiile vecine.",
@@ -356,12 +370,11 @@ const T = {
       "Dacă lipsesc datele PM2.5, folosim PM10, cu pragurile 20 și 30 µg/m³: la stațiile din București, PM2.5 reprezintă în medie circa 0,78 din PM10.",
     ],
     // while the official data is late (air.json source "citizen"): the Sensor.Community median instead
-    introCitizen: `Dacă e bine să deschizi geamul acum și cum arată noaptea, după senzorii cetățenilor din București, cât timp datele stațiilor oficiale întârzie. Gratuit, de la <a href="index.html#ro">Adia</a>, ecranul de noptieră care îți spune când să aerisești.`,
-    citizenWhy: "Datele stațiilor oficiale nu ne-au mai ajuns după {d}.", citizenWhyNone: "Datele stațiilor oficiale nu ne-au mai ajuns de peste o săptămână.",
-    citizenUse: "Până revin, folosim senzorii cetățenilor (Sensor.Community): sunt mai puțin preciși decât stațiile oficiale, iar valoarea e aceeași pentru tot orașul.",
+    citizenWhy: "Datele stațiilor oficiale întârzie din {d}, așa că folosim senzorii cetățenilor, mai puțin preciși.",
+    citizenWhyNone: "Datele stațiilor oficiale întârzie, așa că folosim senzorii cetățenilor, mai puțin preciși.",
     citizenMore: "Cum îi folosim",
     nearCitizen: "{p} · mediana a {n} senzori cetățenești din București",
-    factWhenCitizen: "Măsurat între {a} și {b}, {ago} · senzori cetățenești, valoare corectată",
+    factWhenCitizen: "Măsurat între {a} și {b}, {ago} · senzori cetățenești", factAtCitizen: "Măsurat la {b}, {ago} · senzori cetățenești",
     basisStart: "atât a fost raportul mediu dintre ele între 19 octombrie și 21 noiembrie 2026",
     basisRolling: "atât a fost raportul mediu dintre ele în ultimele {n} ore în care au măsurat amândouă ({a} – {b})",
     stTitleCitizen: "Senzorii cetățenilor", stCitizenName: "Mediana a {n} senzori Sensor.Community", stCitizenSub: "tot Bucureștiul · corectată ×{f} · nu sunt stații oficiale",
@@ -374,7 +387,7 @@ const T = {
   },
   en: {
     pageTitle: "The air near you · Adia",
-    intro: `Whether it's a good time to open the window, and what tonight looks like, from Bucharest's official stations. Free, from <a href="index.html#en">Adia</a>, the bedside screen that tells you when to air your room.`,
+    intro: `Window open or shut, now and tonight, in your part of Bucharest. Free, from <a href="index.html#en">Adia</a>, the bedside screen that tells you when to air your room.`,
     title: "The air near you", locate: "Use my location", spotLabel: "Area", nowLabel: "Outside, now",
     tonightLabel: "Tonight", chartTitle: "The last 24 hours and the next 36",
     stTitle: "Nearest official stations", stTitle1: "Nearest official station",
@@ -393,16 +406,17 @@ const T = {
     nowLabelOld: "Outside, at the last reading", dGoodOld: "At the last reading, the air outside was good.",
     dWarnOld: "At the last reading, the air outside was moderately polluted: if you air the room, only for 5 minutes.", dBadOld: "At the last reading, there was smog outside.",
     dNone: "The last measurement is too old to give you advice. Check back later.",
-    factValue: "{p}: <b>{v} µg/m³</b> (Adia's limits: good below {a}, smog above {b})",
-    factWhen: "Measured between {a} and {b}, {ago} · provisional values",
-    factIndex: "European index: <b>{i}</b> ({n} of 6)",
+    factValue: "{p}: <b>{v} µg/m³</b> · good below {a}, smog above {b}",
+    factWhen: "Measured between {a} and {b}, {ago}",
+    factIndex: "European air quality index at the last reading: <b>{i}</b> ({n} of 6).",
     ago0: "less than an hour ago", ago1: "1 hour ago", agoN: n => `${n} hours ago`,
-    pEvening: "Evening, until 22", pNight: "Night, 22–07", pMorning: "Morning, 07–10", pNow: "Until 07",
+    pEvening: "Evening, until 22", pNight: "Night, 22–07", pMorning: "Morning, 07–10", morningShut: "Smog is forecast for 07:00–10:00: shut the window in the morning.", pNow: "Until 07",
     lv: { good: "good", warn: "moderate", bad: "smog", none: "no data" },
     nightGood: "Good air all night.", nightGoodSub: "The air outside stays good: you can leave the window open a crack.",
     nightWarn: "Moderate air tonight, mostly between {a} and {b}.", nightBad: "Smog likely tonight, between {a} and {b}.",
     nightWarnAll: "Moderate air all night.", nightBadAll: "Smog likely all night.", shutAll: "Keep the window shut this evening and tonight.",
-    shutNight: "Keep the window shut overnight.",
+    shutNight: "Keep the window shut overnight.", sleepShut: "Overnight, don't sleep with the window open.",
+    nowOk: "Now is a good time to air the room.",
     bestAt: "Best time to air the room: {a}–{b}.", anyTime: "You can air the room any time until 22:00.",
     shortAt: "If you air the room, keep it brief, around {a}.", noAir: "Better to keep the window shut this evening too.",
     noForecast: "The forecast isn't available right now.", noForecastSub: "Check the current value before you open the window.",
@@ -432,7 +446,7 @@ const T = {
     thanks: "Thanks, we've saved your address. When the alerts start, the first email will ask you to confirm it.",
     failed: "Something went wrong and the form wasn't sent. Please try again in a minute.",
     mMore: "All the details and accuracy figures →",
-    mTitle: "How we calculate",
+    mTitle: "How we calculate", detTitle: "Details: the stations and how we calculate",
     method: [
       "The value near you is an average of the official stations in the area, with closer stations counting more. In a month-long test, the typical error was about 3.5 µg/m³ in areas well covered by stations, and about 6 µg/m³ at the edge of the city.",
       "Measurements arrive 1–3 hours late and are provisional. We filter out zero or negative values, values stuck on the same number for 6 hours, and isolated peaks far above the neighbouring stations.",
@@ -440,12 +454,11 @@ const T = {
       "Adia's limits for PM2.5: good below 15 µg/m³, smog above 25 (the same value as the EU daily limit from 2030, but we apply it to every hour). The European air quality index has 6 levels and is shown separately.",
       "If the PM2.5 data is missing, we use PM10, with limits of 20 and 30 µg/m³: at the Bucharest stations, PM2.5 is on average about 0.78 of PM10.",
     ],
-    introCitizen: `Whether it's a good time to open the window, and what tonight looks like, from Bucharest's citizen sensors while the official stations' data is late. Free, from <a href="index.html#en">Adia</a>, the bedside screen that tells you when to air your room.`,
-    citizenWhy: "The official stations' data hasn't reached us since {d}.", citizenWhyNone: "The official stations' data hasn't reached us for over a week.",
-    citizenUse: "Until it's back, we use citizen sensors (Sensor.Community): they're less accurate than the official stations, and the value is the same for the whole city.",
+    citizenWhy: "The official stations' data has been late since {d}, so we're using citizen sensors, which are less accurate.",
+    citizenWhyNone: "The official stations' data is late, so we're using citizen sensors, which are less accurate.",
     citizenMore: "How we use them",
     nearCitizen: "{p} · median of {n} citizen sensors across Bucharest",
-    factWhenCitizen: "Measured between {a} and {b}, {ago} · citizen sensors, corrected value",
+    factWhenCitizen: "Measured between {a} and {b}, {ago} · citizen sensors", factAtCitizen: "Measured at {b}, {ago} · citizen sensors",
     basisStart: "that was the average ratio between the two from 19 October to 21 November 2026",
     basisRolling: "that was the average ratio between the two over the last {n} hours when both measured ({a} – {b})",
     stTitleCitizen: "Citizen sensors", stCitizenName: "Median of {n} Sensor.Community sensors", stCitizenSub: "all of Bucharest · corrected ×{f} · not official stations",
@@ -465,10 +478,6 @@ const nf = (v, d = 0) => (v == null || !isFinite(v) ? "–" : v.toLocaleString(l
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-function km(a, b, c, d) {
-  const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(x));
-}
 const t0 = () => Date.parse(D.start);
 const timeOf = j => new Date(t0() + j * 3600e3);
 const fmts = {};
@@ -476,9 +485,7 @@ function fmtH(d, o, loc) {
   const l = loc || (lang === "ro" ? "ro-RO" : "en-GB"), k = l + JSON.stringify(o);
   return (fmts[k] ||= new Intl.DateTimeFormat(l, { timeZone: "Europe/Bucharest", hourCycle: "h23", ...o })).format(d);
 }
-const localHour = j => Number(fmtH(timeOf(j), { hour: "2-digit" }, "en-GB"));
 const hh = j => fmtH(timeOf(j), { hour: "2-digit", minute: "2-digit" });
-const day = j => fmtH(timeOf(j), { weekday: "short" });
 function ago(ms) {
   const L = T[lang], m = Math.max(0, ms) / 60000;
   if (m < 60) return L.ago0;
@@ -487,55 +494,20 @@ function ago(ms) {
 }
 const lim = P => D.limits[P];
 function level(v, P) { return v == null ? "none" : v > lim(P)[1] ? "bad" : v > lim(P)[0] ? "warn" : "good"; }
-const worse = (a, b) => (["none", "good", "warn", "bad"].indexOf(a) >= ["none", "good", "warn", "bad"].indexOf(b) ? a : b);
 function bandOf(v, P) {
   const i = D.bands[P].findIndex(([hi]) => hi === null || v <= hi);
   return { i, name: lang === "ro" ? EAQI_RO[D.bands[P][i][1]] : D.bands[P][i][1] };
 }
 function stationLabel(s) { return /\s/.test(s.name) || !s.place ? s.name : `${s.name} · ${s.place}`; }
 
-/* ---------- the estimate for one place ---------- */
-function estimate(lat, lon) {
-  const all = D.stations.map(s => ({ s, d: km(lat, lon, s.lat, s.lon) })).sort((x, y) => x.d - y.d);
-  const city = D.areas.map(a => ({ a, d: km(lat, lon, a.lat, a.lon) })).sort((x, y) => x.d - y.d)[0];
-  if (!city || city.d > city.a.radius_km + MAX_KM - 15) return { outside: all.length ? all[0].d : city ? city.d : Infinity };
-  const A = city.a, P = A.pollutant;
-  const st = all.filter(x => x.s.area === A.name && x.s[P]);
-  const n = st.length ? st[0].s[P].length : 0;
-  const obs = [], med = [];
-  for (let i = 0; i < n; i++) {
-    let num = 0, den = 0; const here = [];
-    for (const { s, d } of st) {
-      const v = s[P][i]; if (v == null) continue;
-      const w = 1 / Math.max(d, 0.5) ** 2; num += w * v; den += w; here.push(v);
-    }
-    obs.push(den ? num / den : null);
-    here.sort((a, b) => a - b);
-    med.push(here.length ? (here.length % 2 ? here[(here.length - 1) / 2] : (here[here.length / 2 - 1] + here[here.length / 2]) / 2) : null);
-  }
-  let L = n - 1; while (L >= 0 && obs[L] == null) L--;
-  // how this spot compares with the area's median over the last day (a lasting local difference)
-  let so = 0, sm = 0; for (let i = Math.max(0, n - 24); i < n; i++) if (obs[i] != null && med[i] != null) { so += obs[i]; sm += med[i]; }
-  const ratio = sm > 0 ? Math.min(Math.max(so / sm, 0.6), 1.6) : 1;
-  const F = A.forecast && A.forecast[P], b = (A.bias && A.bias[P]) || 0;
-  const len = F ? F.length : n;
-  const est = Array.from({ length: len }, (_, j) => {
-    if (j <= L) return obs[j] ?? null;
-    if (!F || F[j] == null || L < 0) return null;
-    const base = j2 => ratio * Math.max(0, F[j2] + b);
-    const start = F[L] != null ? base(L) : obs[L];
-    return Math.max(0, base(j) + (obs[L] - start) * Math.exp(-(j - L) / 6));   // starts at the measured value, the gap fades over ~6 h
-  });
-  const ageMs = L >= 0 ? Date.now() - (t0() + (L + 1) * 3600e3) : Infinity;
-  return { A, P, st, obs, L, est, F: !!F, ageMs };
-}
-function curIndex() { return Math.floor((Date.now() - t0()) / 3600e3); }
+const estimate = (lat, lon) => AC.air.estimate(D, lat, lon);   // site.js, shared with the home page
+const curIndex = () => AC.air.curIndex(D);
 
 /* ---------- render ---------- */
 function render() {
   if (!D || !place) return;
   const L = T[lang], C = D.source === "citizen";   // citizen: the official data is late, the values are the citizen sensors' median
-  $("intro").innerHTML = C ? L.introCitizen : L.intro;
+  $("intro").innerHTML = L.intro;
   $("credit").innerHTML = C ? L.creditCitizen : L.credit;
   // the citizen sensors' factor: the starting value, or worked out by the hourly job from recent hours with both
   const cf = D.citizen_factor || { factor: D.citizen ? D.citizen.factor : 1.29, basis: null };
@@ -552,47 +524,50 @@ function setProblem(parts) {   // parts: HTML, already escaped
   p.hidden = !parts.length; p.innerHTML = parts.join(" ");
   AC.carry(p);
 }
+// citizen sensors in use: one short grey line under the place, not a warning box above the advice
 function citizenNote() {
   const L = T[lang], t = D.official_latest ? new Date(Date.parse(D.official_latest) + 3600e3) : null;
   const why = t ? fill(L.citizenWhy, { d: fmtH(t, { day: "numeric", month: "long" }) }) : L.citizenWhyNone;
-  return `${esc(why)} ${esc(L.citizenUse)} <a href="metoda.html#citizen">${esc(L.citizenMore)}</a>`;
+  return `<span class="note2">${esc(why)} <a href="metoda.html#citizen">${esc(L.citizenMore)}</a></span>`;
 }
 
 function showNone(text, verdict) {
   const card = $("now"); card.className = "card now none"; $("now-h").textContent = T[lang].nowLabel;
   $("verdict").textContent = verdict || T[lang].vNone; $("do").textContent = text || T[lang].dNone; $("facts").innerHTML = "";
   $("periods").innerHTML = ""; $("t-big").textContent = ""; $("t-sub").textContent = "";
-  $("chart").innerHTML = ""; $("key").innerHTML = ""; $("stations").innerHTML = "";
+  $("chart").innerHTML = ""; $("key").innerHTML = ""; $("stations").innerHTML = ""; $("index").innerHTML = "";
+  $("chart-card").hidden = true;   // no empty card
 }
 
 function draw() {
   const L = T[lang];
   const e = estimate(place.lat, place.lon), C = D.source === "citizen";
-  const notes = C ? [citizenNote()] : [];
-  setProblem(notes);
+  setProblem([]);
   if (e.outside != null) { $("where").textContent = fill(L.outside, { d: nf(e.outside) }); showNone(fill(L.outside, { d: nf(e.outside) }), L.vOut); $("where").textContent = ""; return; }
   last = e;
   const P = e.P, cur = curIndex();
   const n = e.st.length, near = e.st[0];
   $("where").innerHTML = esc(C ? fill(L.nearCitizen, { p: place.label, n: D.citizen.sensors })
     : n ? fill(L.near, { p: place.label, n: L.stations(n), s: stationLabel(near.s), d: nf(near.d, 1) }) : place.label) +
-    (P === "pm10" ? `<span class="note2">${esc(L.pm10only)}</span>` : "");
+    (P === "pm10" ? `<span class="note2">${esc(L.pm10only)}</span>` : "") + (C ? citizenNote() : "");
+  AC.carry($("where"));
   if (e.L < 0) { showNone(fill(L.noAreaData, { a: e.A.label })); nearest(e); return; }
-  if (e.ageMs > DEAD_H * 3600e3) { showNone(); nearest(e); return; }
-  const old = e.ageMs > STALE_H * 3600e3;
-  if (old) setProblem([...notes, esc(fill(L.stale, { ago: ago(e.ageMs) }))]);
+  const now = AC.air.now(D, e);
+  if (!now) { showNone(); nearest(e); return; }
+  const old = now.old;
+  if (old) setProblem([esc(fill(L.stale, { ago: ago(e.ageMs) }))]);
   $("now-h").textContent = old ? L.nowLabelOld : L.nowLabel;
 
-  const v = e.obs[e.L], lv = level(v, P), band = bandOf(v, P);
+  const v = now.v, lv = now.level, band = bandOf(v, P);
   $("now").className = "card now " + lv;
   $("verdict").textContent = { good: L.vGood, warn: L.vWarn, bad: L.vBad }[lv];
   $("do").textContent = (old ? { good: L.dGoodOld, warn: L.dWarnOld, bad: L.dBadOld } : { good: L.dGood, warn: L.dWarn, bad: L.dBad })[lv];
   $("facts").innerHTML =
     `<li>${fill(L.factValue, { p: NAME[P], v: nf(v), a: lim(P)[0], b: lim(P)[1] })}</li>` +
-    `<li>${esc(fill(C ? L.factWhenCitizen : L.factWhen, { a: hh(e.L), b: hh(e.L + 1), ago: ago(e.ageMs) }))}</li>` +
-    `<li>${fill(L.factIndex, { i: esc(band.name), n: band.i + 1 })}</li>`;
+    `<li>${esc(fill(now.snap ? L.factAtCitizen : C ? L.factWhenCitizen : L.factWhen, { a: hh(e.L), b: now.snap ? now.to : hh(e.L + 1), ago: ago(e.ageMs) }))}</li>`;
+  $("index").innerHTML = fill(L.factIndex, { i: esc(band.name), n: band.i + 1 });   // in the details
 
-  tonight(e, cur);
+  tonight(e, cur, old ? null : lv);
   drawChart(e, cur);
   nearest(e);
   // citizen sensors: the newest hour is a snapshot taken during that hour, so "up to" is the time of the update
@@ -600,145 +575,40 @@ function draw() {
   $("fresh").textContent = fill(L.fresh, { m: fmtH(new Date(upTo), { hour: "2-digit", minute: "2-digit" }), g: fmtH(new Date(D.generated), { hour: "2-digit", minute: "2-digit" }) });
 }
 
-function tonight(e, cur) {
-  const L = T[lang], P = e.P, [good, smog] = lim(P);
-  const box = $("periods");
-  const usable = e.F && cur >= 0 && cur < e.est.length && e.est.slice(cur).some(x => x != null);
-  if (!usable) { box.innerHTML = ""; $("t-big").textContent = L.noForecast; $("t-sub").textContent = L.noForecastSub; return; }
-  const find = (from, test) => { for (let j = from; j < e.est.length; j++) if (test(localHour(j))) return j; return -1; };
-  const inNight = h => h >= 22 || h < 7;
-  const range = (a, b) => { const r = []; for (let j = Math.max(a, 0); j < Math.min(b, e.est.length); j++) if (e.est[j] != null) r.push(j); return r; };
-  const nightStarted = inNight(localHour(cur));
-  const nStart = nightStarted ? cur : find(cur, h => h === 22);
-  const nEnd = nStart < 0 ? -1 : find(nStart, h => h === 7);
-  if (nStart < 0 || nEnd < 0) { box.innerHTML = ""; $("t-big").textContent = L.noForecast; $("t-sub").textContent = L.noForecastSub; return; }
-  const evening = nightStarted ? [] : range(cur, nStart), night = range(nStart, nEnd), morning = range(nEnd, nEnd + 3);
-  if (!night.length) { box.innerHTML = ""; $("t-big").textContent = L.noForecast; $("t-sub").textContent = L.noForecastSub; return; }
-  const lvOf = js => js.length ? js.map(j => level(e.est[j], P)).reduce(worse, "none") : "none";
-  const periods = [];
-  if (!nightStarted) periods.push([L.pEvening, lvOf(evening)]);
-  periods.push([nightStarted ? L.pNow : L.pNight, lvOf(night)], [L.pMorning, lvOf(morning)]);
-  box.innerHTML = periods.map(([w, l]) => `<div class="period"><span class="when">${esc(w)}</span><span class="what"><span class="dot ${l}" aria-hidden="true"></span>${esc(L.lv[l])}</span></div>`).join("");
+// tonight: the plan (site.js, the same as the home page's screen), in words
+function tonight(e, cur, nowLevel) {
+  const L = T[lang], box = $("periods");
+  const p = AC.air.tonight(D, e, cur, nowLevel);
+  if (!p) { box.innerHTML = ""; $("t-big").textContent = L.noForecast; $("t-sub").textContent = L.noForecastSub; return; }
+  const name = { evening: L.pEvening, night: L.pNight, untilMorning: L.pNow, morning: L.pMorning };
+  box.innerHTML = p.periods.map(([w, l]) => `<div class="period"><span class="when">${esc(name[w])}</span><span class="what"><span class="dot ${l}" aria-hidden="true"></span>${esc(L.lv[l])}</span></div>`).join("");
 
   // when to air before the night: only an hour that is actually good, otherwise say so
-  let airTxt = "";
-  if (evening.length) {
-    const goodH = evening.filter(j => e.est[j] <= good), okH = evening.filter(j => e.est[j] <= smog);
-    if (goodH.length === evening.length) airTxt = L.anyTime;
-    else if (goodH.length) { const j = goodH.reduce((x, y) => (e.est[y] < e.est[x] ? y : x)); airTxt = fill(L.bestAt, { a: hh(j), b: hh(j + 1) }); }
-    else if (okH.length) { const j = okH.reduce((x, y) => (e.est[y] < e.est[x] ? y : x)); airTxt = fill(L.shortAt, { a: hh(j) }); }
-    else airTxt = L.noAir;
-  }
-  const nl = lvOf(night), bad = night.filter(j => level(e.est[j], P) === "bad"), warn = night.filter(j => level(e.est[j], P) !== "good");
-  const whole = list => list.length === night.length;
-  const shutTxt = airTxt === L.noAir ? L.shutAll : [airTxt, L.shutNight].filter(Boolean).join(" ");
-  if (nl === "bad") {
-    $("t-big").textContent = whole(bad) ? L.nightBadAll : fill(L.nightBad, { a: hh(bad[0]), b: hh(bad.at(-1) + 1) });
+  const a = p.air;
+  const airTxt = { now: L.nowOk, any: L.anyTime, best: a.j != null ? fill(L.bestAt, { a: hh(a.j), b: hh(a.j + 1) }) : "",
+                   short: a.j != null ? fill(L.shortAt, { a: hh(a.j) }) : "", none: L.noAir }[a.kind] || "";
+  const whole = list => list.length === p.night.length;
+  // smog: keep it shut; moderate: air briefly if you like, but don't sleep with it open
+  const shutTxt = a.kind === "none" ? L.shutAll : [airTxt, p.nightLevel === "bad" ? L.shutNight : L.sleepShut].filter(Boolean).join(" ");
+  if (p.nightLevel === "bad") {
+    $("t-big").textContent = whole(p.bad) ? L.nightBadAll : fill(L.nightBad, { a: hh(p.bad[0]), b: hh(p.bad.at(-1) + 1) });
     $("t-sub").textContent = shutTxt;
-  } else if (nl === "warn") {
-    $("t-big").textContent = whole(warn) ? L.nightWarnAll : fill(L.nightWarn, { a: hh(warn[0]), b: hh(warn.at(-1) + 1) });
+  } else if (p.nightLevel === "warn") {
+    $("t-big").textContent = whole(p.warn) ? L.nightWarnAll : fill(L.nightWarn, { a: hh(p.warn[0]), b: hh(p.warn.at(-1) + 1) });
     $("t-sub").textContent = shutTxt;
   } else {
     $("t-big").textContent = L.nightGood;
     $("t-sub").textContent = [airTxt, L.nightGoodSub].filter(Boolean).join(" ");
   }
+  // smog in the morning after a night that isn't: say so, or the morning's red box goes unexplained
+  if (p.nightLevel !== "bad" && (p.periods.find(([k]) => k === "morning") || [])[1] === "bad") $("t-sub").textContent += " " + L.morningShut;
 }
 
-const NS = "http://www.w3.org/2000/svg";
-function el(name, attrs, parent, text) {
-  const n = document.createElementNS(NS, name);
-  for (const k in attrs) n.setAttribute(k, attrs[k]);
-  if (text != null) n.textContent = text;
-  parent && parent.appendChild(n);
-  return n;
-}
-
+// the chart is shared with the home page (site.js, AC.air.chart): the same estimate, the same drawing
 function drawChart(e, cur) {
-  const box = $("chart"), L = T[lang], P = e.P, [good, smog] = lim(P);
-  box.innerHTML = "";
-  const now = Math.min(Math.max(cur, e.L), e.est.length - 1);
-  const j0 = Math.max(0, now - 24), j1 = Math.min(e.est.length - 1, now + 36);
-  if (j1 <= j0) return;
-  const vals = e.est.slice(j0, j1 + 1).filter(v => v != null);
-  // drawn at the box's own width, so 13 px text stays 13 px on a phone
-  const W = Math.max(240, Math.round(box.clientWidth || 600)), H = 236, x0 = 34, x1 = W - 8, yTop = 26, yBot = 202;
-  // the top of the scale is a round number with a label, so the highest hour can be read off it
-  const raw = Math.max(smog * 1.6, ...vals) * 1.02, gs = [10, 20, 25, 50, 100, 200, 250, 500].find(s => raw / s <= 5) || 1000;
-  const top = Math.ceil(raw / gs) * gs;
-  const X = j => x0 + (j - j0) / (j1 - j0) * (x1 - x0), Y = v => yBot - Math.min(v, top) / top * (yBot - yTop);
-  const past = e.est.slice(j0, e.L + 1).filter(v => v != null), fut = e.est.slice(e.L + 1, j1 + 1).map((v, i) => [v, e.L + 1 + i]).filter(([v]) => v != null);
-  if (!past.length) return;
-  const fmax = fut.length ? fut.reduce((a, b) => (b[0] > a[0] ? b : a)) : null;
-  const aria = fut.length
-    ? fill(L.chartAria, { p: NAME[P], lo: nf(Math.min(...past)), hi: nf(Math.max(...past)), fmax: nf(fmax[0]), fat: `${day(fmax[1])} ${hh(fmax[1])}` })
-    : fill(L.chartAriaNoFc, { p: NAME[P], lo: nf(Math.min(...past)), hi: nf(Math.max(...past)) });
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": aria }, box);
-  el("rect", { x: x0, y: Y(good), width: x1 - x0, height: yBot - Y(good), fill: "var(--good-bg)" }, svg);
-  el("rect", { x: x0, y: Y(smog), width: x1 - x0, height: Y(good) - Y(smog), fill: "var(--warn-bg)" }, svg);
-  el("rect", { x: x0, y: yTop, width: x1 - x0, height: Y(smog) - yTop, fill: "var(--band-bad, var(--bad-bg))" }, svg);
-  const step = (x1 - x0) / (j1 - j0);
-  for (let j = j0; j <= j1; j++) { const h = localHour(j); if (h >= 22 || h < 7) el("rect", { x: X(j) - step / 2, y: yTop, width: step, height: yBot - yTop, fill: "var(--night)" }, svg); }
-  for (let v = gs; v <= top; v += gs) {
-    if (v <= smog || Y(smog) - Y(v) < 16) continue;   // clear of the limit labels
-    el("line", { x1: x0, x2: x1, y1: Y(v), y2: Y(v), stroke: "var(--line)" }, svg);
-    el("text", { x: x0 - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--muted)", "font-family": "var(--font-mono)" }, svg, v);
-  }
-  for (const v of [good, smog]) {
-    el("line", { x1: x0, x2: x1, y1: Y(v), y2: Y(v), stroke: "var(--line-strong)", "stroke-dasharray": "3 4" }, svg);
-    el("text", { x: x0 - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--muted)", "font-family": "var(--font-mono)" }, svg, v);
-  }
-  // hours with no measurement: hatched, and named when the gap is wide enough
-  const hatch = el("pattern", { id: "nodata", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, el("defs", {}, svg));
-  el("line", { x1: 0, x2: 0, y1: 0, y2: 6, stroke: "var(--line-strong)", "stroke-width": 1.5, opacity: 0.5 }, hatch);
-  for (let j = j0; j <= Math.min(e.L, j1); j++) {
-    if (e.est[j] != null) continue;
-    let k = j; while (k + 1 <= Math.min(e.L, j1) && e.est[k + 1] == null) k++;
-    const xa = Math.max(x0, X(j) - step / 2), xb = Math.min(x1, X(k) + step / 2);
-    el("rect", { x: xa, y: yTop, width: xb - xa, height: yBot - yTop, fill: "url(#nodata)" }, svg);
-    if (xb - xa > 64) el("text", { x: (xa + xb) / 2, y: yBot - 10, "text-anchor": "middle", "font-size": 12, fill: "var(--fg-2)", stroke: "var(--panel)", "stroke-width": 4, "stroke-linejoin": "round", "paint-order": "stroke" }, svg, L.noData);
-    j = k;
-  }
-  for (let j = j0; j <= j1; j++) {
-    const h = localHour(j);
-    if (h === 0 || h === 12) {
-      el("line", { x1: X(j), x2: X(j), y1: yBot, y2: yBot + 4, stroke: "var(--muted)" }, svg);
-      el("text", { x: X(j), y: H - 12, "text-anchor": "middle", "font-size": 13, fill: "var(--fg-2)" }, svg, h === 0 ? day(j) : "12:00");
-    }
-  }
-  el("line", { x1: x0, x2: x1, y1: yBot, y2: yBot, stroke: "var(--line-strong)" }, svg);
-  const path = (from, to) => {
-    let d = "", pen = false;
-    for (let j = from; j <= to; j++) { const v = e.est[j]; if (v == null) { pen = false; continue; } d += `${pen ? "L" : "M"}${X(j).toFixed(1)},${Y(v).toFixed(1)} `; pen = true; }
-    return d;
-  };
-  el("path", { d: path(j0, e.L), fill: "none", stroke: "var(--fg)", "stroke-width": 2.5, "stroke-linejoin": "round" }, svg);
-  if (e.F) el("path", { d: path(e.L, j1), fill: "none", stroke: "var(--fg-2)", "stroke-width": 2.5, "stroke-dasharray": "6 5", "stroke-linejoin": "round" }, svg);
-  el("line", { x1: X(now), x2: X(now), y1: yTop, y2: yBot, stroke: "var(--accent)", "stroke-width": 1.5 }, svg);
-  el("text", { x: Math.min(Math.max(X(now), x0 + 16), x1 - 16), y: yTop - 8, "text-anchor": "middle", "font-size": 13, fill: "var(--accent)", "font-weight": 600 }, svg, L.nowLine);
-  // hover
-  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
-  const cross = el("line", { y1: yTop, y2: yBot, stroke: "var(--fg-2)", visibility: "hidden" }, svg);
-  const hit = el("rect", { x: x0, y: yTop, width: x1 - x0, height: yBot - yTop, fill: "transparent" }, svg);
-  const move = ev => {
-    const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * W;
-    const j = Math.round(j0 + (sx - x0) / (x1 - x0) * (j1 - j0));
-    const gap = j <= e.L && e.est[j] == null;
-    if (j < j0 || j > j1 || (e.est[j] == null && !gap)) { tip.hidden = true; return; }
-    cross.setAttribute("x1", X(j)); cross.setAttribute("x2", X(j)); cross.setAttribute("visibility", "visible");
-    tip.hidden = false;
-    tip.textContent = gap ? `${day(j)} ${hh(j)}–${hh(j + 1)} · ${L.noData}` : `${day(j)} ${hh(j)}–${hh(j + 1)} · ${nf(e.est[j])} µg/m³ · ${j <= e.L ? L.measured : L.forecast}`;
-    const bx = box.getBoundingClientRect();
-    tip.style.left = Math.min(Math.max(r.left - bx.left + X(j) / W * r.width, 110), bx.width - 110) + "px";
-    tip.style.top = (r.top - bx.top + (gap ? (yTop + yBot) / 2 : Y(e.est[j])) / H * r.height - 10) + "px";
-  };
-  hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
-  hit.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
-  $("key").innerHTML = `<span><i aria-hidden="true"></i>${L.measured}</span>` + (e.F ? `<span><i class="fc" aria-hidden="true"></i>${L.forecast}</span>` : "") +
-    `<span><i class="zone" aria-hidden="true" style="background:var(--good-bg);outline:1px solid var(--good)"></i>${fill(L.zGood, { a: good })}</span>` +
-    `<span><i class="zone" aria-hidden="true" style="background:var(--warn-bg);outline:1px solid var(--warn)"></i>${L.zWarn}</span>` +
-    `<span><i class="zone" aria-hidden="true" style="background:var(--band-bad, var(--bad-bg));outline:1px solid var(--bad)"></i>${fill(L.zBad, { b: smog, p: NAME[P] })}</span>` +
-    `<span><i class="zone" aria-hidden="true" style="background:var(--night);outline:1px solid var(--line-strong)"></i>${L.night}</span>` +
-    (e.est.slice(j0, Math.min(e.L, j1) + 1).some(v => v == null) ? `<span><i class="zone" aria-hidden="true" style="background:repeating-linear-gradient(45deg,var(--line-strong) 0 1.5px,transparent 1.5px 4px);opacity:.7;outline:1px solid var(--line-strong)"></i>${L.noData}</span>` : "");
+  const card = $("chart-card");
+  card.hidden = false;   // shown first, so the chart is drawn at the width it gets
+  card.hidden = !AC.air.chart($("chart"), $("key"), D, e, cur, T[lang], { lang });
 }
 
 function nearest(e) {
@@ -846,11 +716,11 @@ function setLang(l, save) {
 document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
 
 let resizeTimer = null;
-window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (last && D) drawChart(last, curIndex()); }, 150); });
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (last && D && !$("chart-card").hidden) drawChart(last, curIndex()); }, 150); });
 
 /* ---------- start ---------- */
 AC.igLinks();
-let start = store.get("adia-lang") || "en";   // English unless the visitor picked Romanian (or the link ends in #ro)
+let start = store.get("adia-lang") || AC.browserLang();   // the visitor's choice, else Romanian for Romanian browsers (or #ro / #en in the link)
 if (location.hash === "#en" || location.hash === "#ro") start = location.hash.slice(1);
 const spot0 = SPOTS.find(s => s.key === store.get("adia-spot")) || SPOTS[0];
 place = { key: spot0.key, lat: spot0.lat, lon: spot0.lon, label: spot0[start] || spot0.ro };

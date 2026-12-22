@@ -344,7 +344,7 @@ function setLang(l, save) {
 }
 document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
 
-let start = AC.store.get("adia-lang") || "en";   // English unless the visitor picked Romanian (or #ro)
+let start = AC.store.get("adia-lang") || AC.browserLang();   // the visitor's choice, else Romanian for Romanian browsers (or #ro / #en)
 if (location.hash === "#en" || location.hash === "#ro") start = location.hash.slice(1);
 setLang(T[start] ? start : "en", false);
 fetch("data/air.json", { cache: "no-cache" })
