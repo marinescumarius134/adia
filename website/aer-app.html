@@ -86,6 +86,7 @@ header.top.wrap { max-width: 1080px; }
 .do { font: 600 clamp(1.1rem, 3vw, 1.3rem) / 1.35 var(--font-body); }
 .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 1rem; color: var(--fg-2); }
 .facts b { color: var(--fg); font-weight: 600; }
+.facts .src { font-size: 0.9rem; }
 
 .periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .period { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; min-width: 0; }
@@ -186,7 +187,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
 <main class="wrap app">
   <section class="place">
     <h1 data-i18n="title">Aerul de lângă tine</h1>
-    <p class="intro" id="intro" data-i18n-html="intro">Dacă e bine să deschizi geamul acum și cum arată noaptea, după stațiile oficiale din București. Gratuit, de la <a href="index.html#ro">Adia</a>, ecranul de noptieră care îți spune când să aerisești.</p>
+    <p class="intro" id="intro" data-i18n-html="intro">Dacă e bine să deschizi geamul acum și cum arată noaptea, după stațiile de monitorizare din București. Gratuit, de la <a href="index.html#ro">Adia</a>, ecranul de noptieră care îți spune când să aerisești.</p>
     <div class="pick">
       <button type="button" id="locate" data-i18n="locate">Folosește locația mea</button>
       <label class="vh" for="spot" data-i18n="spotLabel">Zona</label>
@@ -261,7 +262,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 36px; display: g
     <summary data-i18n="detTitle">Detalii: stațiile și cum calculăm</summary>
     <div class="det">
       <section aria-labelledby="st-h">
-        <h2 id="st-h" data-i18n="stTitle">Stațiile oficiale cele mai apropiate</h2>
+        <h2 id="st-h" data-i18n="stTitle">Stațiile de monitorizare cele mai apropiate</h2>
         <ul class="stations" id="stations"></ul>
         <p class="note" id="index"></p>
       </section>
@@ -304,13 +305,18 @@ const T = {
     intro: `Geam deschis sau închis, acum și la noapte, în zona ta din București. Gratuit, de la <a href="index.html#ro">Adia</a>, ecranul de noptieră care îți spune când să aerisești.`,
     title: "Aerul de lângă tine", locate: "Folosește locația mea", spotLabel: "Zona", nowLabel: "Afară, acum",
     tonightLabel: "La noapte", chartTitle: "Ultimele 24 de ore și următoarele 36",
-    stTitle: "Stațiile oficiale cele mai apropiate", stTitle1: "Stația oficială cea mai apropiată",
+    stTitle: "Stațiile de monitorizare cele mai apropiate", stTitle1: "Stația de monitorizare cea mai apropiată",
     bedLabel: "Înăuntru", bedTitle: "Aerul de afară e doar jumătate din poveste. Ce respiri în dormitor?",
     optPeople: "Câți dormiți în cameră", optRoom: "Mărimea camerei", optDoor: "Ușa camerei noaptea", doorShut: "închisă", doorOpen: "deschisă",
     bedNote: "Calcul estimativ pentru 8 ore de somn cu geamul închis, nu o măsurătoare. Fiecare cameră e diferită; în camerele mai etanșe valoarea e mai mare.",
     bedPitch: "Adia măsoară CO₂ real din camera ta, toată noaptea, și îți spune când e timpul să aerisești.",
     bedCta: "Anunță-mă când apare", igBtn: "Urmărește Adia pe Instagram",
     fcNote: "Prognoza poate greși, mai ales pentru orele mai îndepărtate. Mai verifică o dată seara.",
+    creditRnmca: 'Date: <b>sursa datelor este RNMCA</b>, Rețeaua Națională de Monitorizare a Calității Aerului (<a href="https://www.calitateaer.ro/" target="_blank" rel="noopener">calitateaer.ro</a>). Datele au fost obținute gratuit, prin API-ul RNMCA, și au caracter informativ, neoficial. Cele mai noi sunt brute: APM București le validează de obicei în ziua lucrătoare următoare. Nu modificăm valorile stațiilor (doar le rotunjim); eliminăm doar valorile evident greșite, iar valoarea pentru zona ta e o medie a stațiilor apropiate (vezi „Cum calculăm”). Numele cartierelor: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Prognoză: Institutul Meteorologic Finlandez, modelul <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> (licență <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Ajustăm prognoza după stațiile din zonă. Adia e un proiect independent, fără legătură cu niciuna dintre aceste organizații.',
+    // RNMCA late: some hours from the EEA copy (air.json official_via has both)
+    creditEeaToo: ' Unele ore vin din copia acelorași stații de la <a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">Agenția Europeană de Mediu</a> (licență <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; valori provizorii).',
+    // in the card, next to the value: the terms ask for the source to be visible, not only in the footer
+    factSrc: "Sursa datelor: RNMCA · obținute gratuit prin API · informative, neoficiale",
     credit: 'Date: stațiile Rețelei Naționale de Monitorizare a Calității Aerului (ANPM), prin <a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">Agenția Europeană de Mediu</a>, licență <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; valori provizorii, încă neverificate de rețea. Numele cartierelor: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Prognoză: Institutul Meteorologic Finlandez, modelul <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> (licență <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Ajustăm prognoza după stațiile din zonă. Adia e un proiect independent, fără legătură cu niciuna dintre aceste organizații.',
     privacy: "Locația ta rămâne în telefon: pagina descarcă datele pentru tot orașul și alege singură punctul cel mai apropiat.",
     disclaimer: "Informații orientative despre aerul de afară. Nu sunt sfaturi medicale.",
@@ -338,7 +344,7 @@ const T = {
     measured: "măsurat", forecast: "prognoză", nowLine: "acum", night: "noapte", noData: "fără date",
     zGood: "bun ≤ {a}", zWarn: "moderat", zBad: "smog > {b} µg/m³ {p}",
     near: "{p} · {n} · cea mai apropiată: {s}, la {d} km",
-    stations: n => (n === 1 ? "estimat dintr-o singură stație oficială" : `estimat din ${n} ${n % 100 >= 20 || n === 0 ? "de " : ""}stații oficiale`),
+    stations: n => (n === 1 ? "estimat dintr-o singură stație de monitorizare" : `estimat din ${n} ${n % 100 >= 20 || n === 0 ? "de " : ""}stații de monitorizare`),
     pm10only: "Acum stațiile ne dau doar PM10, nu și particulele fine (PM2.5), așa că sfatul e mai aproximativ.",
     outside: "Acoperim deocamdată doar Bucureștiul. Cea mai apropiată stație e la {d} km. Alege o zonă din listă.",
     gpsAsk: "Caut locația…", gpsNo: "Nu am primit locația de la browser. Alege zona din listă.", myPlace: "Locația mea",
@@ -363,25 +369,27 @@ const T = {
     mMore: "Toate detaliile și cifrele despre precizie →",
     mTitle: "Cum calculăm", detTitle: "Detalii: stațiile și cum calculăm",
     method: [
-      "Valoarea de lângă tine e o medie a stațiilor oficiale din zonă, în care stațiile mai apropiate contează mai mult. Într-un test de o lună, eroarea tipică a fost de circa 3,5 µg/m³ în zonele bine acoperite de stații și de circa 6 µg/m³ la marginea orașului.",
-      "Măsurătorile ajung cu 1–3 ore întârziere și sunt provizorii. Eliminăm valorile zero sau negative, cele blocate pe aceeași cifră 6 ore și vârfurile izolate mult peste stațiile vecine.",
+      "Valoarea de lângă tine e o medie a stațiilor de monitorizare din zonă, în care stațiile mai apropiate contează mai mult. Într-un test de o lună, eroarea tipică a fost de circa 3,5 µg/m³ în zonele bine acoperite de stații și de circa 6 µg/m³ la marginea orașului.",
+      "Cele mai noi măsurători sunt brute: rețeaua le validează de obicei în ziua lucrătoare următoare și le mai poate corecta. Eliminăm valorile zero sau negative, cele blocate pe aceeași cifră 6 ore și vârfurile izolate mult peste stațiile vecine; pe celelalte le folosim neschimbate, doar rotunjite.",
       "Prognoza vine de la modelul SILAM, corectat cu diferența tipică față de stații din ultima săptămână și pornit de la valoarea măsurată lângă tine. Modelul necorectat a anticipat aproximativ 6 din 10 ore cu smog într-o lună de test; corecția noastră nu a fost încă testată pe o perioadă lungă.",
-      "Pragurile Adia pentru PM2.5: bun sub 15 µg/m³, smog peste 25 (aceeași valoare ca limita zilnică a UE din 2030, doar că noi o aplicăm fiecărei ore). Indicele european de calitate a aerului are 6 trepte și e afișat separat.",
+      "Pragurile Adia pentru PM2.5: bun sub 15 µg/m³, smog peste 25 (aceeași valoare ca limita zilnică a UE din 2030, doar că noi o aplicăm fiecărei ore). Indicele european de calitate a aerului are 6 trepte și e afișat separat. Niciunul nu e indicele oficial românian de pe calitateaer.ro, care pentru particule folosește media pe 24 de ore, așa că încadrarea poate diferi.",
       "Dacă lipsesc datele PM2.5, folosim PM10, cu pragurile 20 și 30 µg/m³: la stațiile din București, PM2.5 reprezintă în medie circa 0,78 din PM10.",
     ],
-    // while the official data is late (air.json source "citizen"): the Sensor.Community median instead
-    citizenWhy: "Datele stațiilor oficiale întârzie din {d}, așa că folosim senzorii cetățenilor, mai puțin preciși.",
-    citizenWhyNone: "Datele stațiilor oficiale întârzie, așa că folosim senzorii cetățenilor, mai puțin preciși.",
+    // while the station data is late (air.json source "citizen"): the Sensor.Community median instead
+    citizenWhy: "Datele stațiilor de monitorizare întârzie din {d}, așa că folosim senzorii cetățenilor, mai puțin preciși.",
+    citizenWhyNone: "Datele stațiilor de monitorizare întârzie, așa că folosim senzorii cetățenilor, mai puțin preciși.",
     citizenMore: "Cum îi folosim",
     nearCitizen: "{p} · mediana a {n} senzori cetățenești din București",
     factWhenCitizen: "Măsurat între {a} și {b}, {ago} · senzori cetățenești", factAtCitizen: "Măsurat la {b}, {ago} · senzori cetățenești",
     basisStart: "atât a fost raportul mediu dintre ele între 19 octombrie și 21 noiembrie 2026",
     basisRolling: "atât a fost raportul mediu dintre ele în ultimele {n} ore în care au măsurat amândouă ({a} – {b})",
-    stTitleCitizen: "Senzorii cetățenilor", stCitizenName: "Mediana a {n} senzori Sensor.Community", stCitizenSub: "tot Bucureștiul · corectată ×{f} · nu sunt stații oficiale",
-    creditCitizen: 'Date: senzorii cetățenilor din rețeaua <a href="https://sensor.community/ro/" target="_blank" rel="noopener">Sensor.Community</a> (licență <a href="https://opendatacommons.org/licenses/dbcl/1-0/" target="_blank" rel="noopener">ODC DbCL 1.0</a>), cât timp datele stațiilor oficiale (ANPM, prin Agenția Europeană de Mediu) întârzie. Folosim mediana lor, corectată după stațiile oficiale. Prognoză: Institutul Meteorologic Finlandez, modelul <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> (licență <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Ajustăm prognoza după senzori. Adia e un proiect independent, fără legătură cu niciuna dintre aceste organizații.',
+    stTitleCitizen: "Senzorii cetățenilor", stCitizenName: "Mediana a {n} senzori Sensor.Community", stCitizenSub: "tot Bucureștiul · corectată ×{f} · nu sunt stațiile rețelei naționale",
+    // whose station data the citizen sensors' correction comes from (air.json citizen_factor.via)
+    corr: { rnmca: 'Pentru corecție, sursa datelor este RNMCA (<a href="https://www.calitateaer.ro/" target="_blank" rel="noopener">calitateaer.ro</a>), date obținute gratuit prin API-ul RNMCA, cu caracter informativ, neoficial.', eea: 'Date pentru corecție: ANPM, prin <a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">Agenția Europeană de Mediu</a> (licență <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; valori provizorii).' },
+    creditCitizen: 'Date: senzorii cetățenilor din rețeaua <a href="https://sensor.community/ro/" target="_blank" rel="noopener">Sensor.Community</a> (licență <a href="https://opendatacommons.org/licenses/dbcl/1-0/" target="_blank" rel="noopener">ODC DbCL 1.0</a>), cât timp datele stațiilor de monitorizare întârzie. Folosim mediana lor, corectată după stațiile de monitorizare. {corr} Prognoză: Institutul Meteorologic Finlandez, modelul <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> (licență <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Ajustăm prognoza după senzori. Adia e un proiect independent, fără legătură cu niciuna dintre aceste organizații.',
     methodCitizen: [
-      "Acum datele stațiilor oficiale întârzie, așa că folosim senzorii cetățenilor din București (Sensor.Community). Luăm mediana lor din fiecare oră și o înmulțim cu {f}, pentru că arată mai puțin decât stațiile oficiale: {basis}. Valoarea e aceeași pentru tot orașul.",
-      "Senzorii ieftini sunt mai puțin preciși decât stațiile oficiale. Corectată, mediana lor a avut o eroare tipică de circa 3,6 µg/m³ față de mediana stațiilor și a prins 88% din orele cu smog. Pe ceață poate arăta prea mult.",
+      "Acum datele stațiilor de monitorizare întârzie, așa că folosim senzorii cetățenilor din București (Sensor.Community). Luăm mediana lor din fiecare oră și o înmulțim cu {f}, pentru că arată mai puțin decât stațiile de monitorizare: {basis}. Valoarea e aceeași pentru tot orașul.",
+      "Senzorii ieftini sunt mai puțin preciși decât stațiile de monitorizare. Corectată, mediana lor a avut o eroare tipică de circa 3,6 µg/m³ față de mediana stațiilor și a prins 88% din orele cu smog. Pe ceață poate arăta prea mult.",
       "Prognoza vine de la modelul SILAM, corectat cu diferența tipică față de senzori din ultima săptămână și pornit de la ultima valoare măsurată.",
     ],
   },
@@ -390,13 +398,16 @@ const T = {
     intro: `Window open or shut, now and tonight, in your part of Bucharest. Free, from <a href="index.html#en">Adia</a>, the bedside screen that tells you when to air your room.`,
     title: "The air near you", locate: "Use my location", spotLabel: "Area", nowLabel: "Outside, now",
     tonightLabel: "Tonight", chartTitle: "The last 24 hours and the next 36",
-    stTitle: "Nearest official stations", stTitle1: "Nearest official station",
+    stTitle: "Nearest monitoring stations", stTitle1: "Nearest monitoring station",
     bedLabel: "Inside", bedTitle: "Outdoor air is only half the story. What are you breathing in the bedroom?",
     optPeople: "People sleeping in the room", optRoom: "Room size", optDoor: "Bedroom door at night", doorShut: "shut", doorOpen: "open",
     bedNote: "An estimate for 8 hours of sleep with the window shut, not a measurement. Every room is different; in better-sealed rooms the value is higher.",
     bedPitch: "Adia measures the real CO₂ in your room all night, and tells you when it's time to air it.",
     bedCta: "Keep me posted", igBtn: "Follow Adia on Instagram",
     fcNote: "Forecasts can be off, especially further ahead. Check again in the evening.",
+    creditRnmca: 'Data: <b>the data source is RNMCA</b>, Romania\'s National Air Quality Monitoring Network (<a href="https://www.calitateaer.ro/" target="_blank" rel="noopener">calitateaer.ro</a>). The data was obtained free of charge through the RNMCA API and is informative, not official. The newest values are raw: the Bucharest Environmental Protection Agency usually validates them the next working day. We don\'t change the stations\' values (we only round them); we only filter out clearly wrong ones, and the value for your area is an average of the nearby stations (see “How we calculate”). Neighbourhood names: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Forecast: Finnish Meteorological Institute, <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> model (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence). We adjust the forecast to the local stations. Adia is an independent project, not affiliated with any of these organisations.',
+    creditEeaToo: ' Some hours come from the same stations\' copy at the <a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">European Environment Agency</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence; provisional values).',
+    factSrc: "Data source: RNMCA · obtained free through its API · informative, unofficial",
     credit: 'Data: stations of Romania\'s National Air Quality Monitoring Network (ANPM), through the <a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">European Environment Agency</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence; provisional values, not yet checked by the network. Neighbourhood names: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Forecast: Finnish Meteorological Institute, <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> model (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence). We adjust the forecast to the local stations. Adia is an independent project, not affiliated with any of these organisations.',
     privacy: "Your location stays on your phone: the page downloads the data for the whole city and picks the nearest point itself.",
     disclaimer: "General information about outdoor air. Not medical advice.",
@@ -423,7 +434,7 @@ const T = {
     measured: "measured", forecast: "forecast", nowLine: "now", night: "night", noData: "no data",
     zGood: "good ≤ {a}", zWarn: "moderate", zBad: "smog > {b} µg/m³ {p}",
     near: "{p} · {n} · nearest: {s}, {d} km away",
-    stations: n => (n === 1 ? "estimated from a single official station" : `estimated from ${n} official stations`),
+    stations: n => (n === 1 ? "estimated from a single monitoring station" : `estimated from ${n} monitoring stations`),
     pm10only: "Right now the stations only give us PM10, not the fine particles (PM2.5), so the advice is rougher.",
     outside: "We only cover Bucharest for now. The nearest station is {d} km away. Pick an area from the list.",
     gpsAsk: "Finding your location…", gpsNo: "The browser didn't share your location. Pick an area from the list.", myPlace: "My location",
@@ -448,24 +459,26 @@ const T = {
     mMore: "All the details and accuracy figures →",
     mTitle: "How we calculate", detTitle: "Details: the stations and how we calculate",
     method: [
-      "The value near you is an average of the official stations in the area, with closer stations counting more. In a month-long test, the typical error was about 3.5 µg/m³ in areas well covered by stations, and about 6 µg/m³ at the edge of the city.",
-      "Measurements arrive 1–3 hours late and are provisional. We filter out zero or negative values, values stuck on the same number for 6 hours, and isolated peaks far above the neighbouring stations.",
+      "The value near you is an average of the monitoring stations in the area, with closer stations counting more. In a month-long test, the typical error was about 3.5 µg/m³ in areas well covered by stations, and about 6 µg/m³ at the edge of the city.",
+      "The newest measurements are raw: the network usually validates them the next working day and may still correct them. We filter out zero or negative values, values stuck on the same number for 6 hours, and isolated peaks far above the neighbouring stations; the rest we use unchanged, only rounded.",
       "The forecast comes from the SILAM model, corrected by its typical gap to the stations over the last week and started from the value measured near you. The uncorrected model predicted about 6 in 10 smog hours in a month-long test; our correction hasn't been tested over a long period yet.",
-      "Adia's limits for PM2.5: good below 15 µg/m³, smog above 25 (the same value as the EU daily limit from 2030, but we apply it to every hour). The European air quality index has 6 levels and is shown separately.",
+      "Adia's limits for PM2.5: good below 15 µg/m³, smog above 25 (the same value as the EU daily limit from 2030, but we apply it to every hour). The European air quality index has 6 levels and is shown separately. Neither is Romania's official index on calitateaer.ro, which uses 24-hour averages for particles, so the rating can differ.",
       "If the PM2.5 data is missing, we use PM10, with limits of 20 and 30 µg/m³: at the Bucharest stations, PM2.5 is on average about 0.78 of PM10.",
     ],
-    citizenWhy: "The official stations' data has been late since {d}, so we're using citizen sensors, which are less accurate.",
-    citizenWhyNone: "The official stations' data is late, so we're using citizen sensors, which are less accurate.",
+    citizenWhy: "The monitoring stations' data has been late since {d}, so we're using citizen sensors, which are less accurate.",
+    citizenWhyNone: "The monitoring stations' data is late, so we're using citizen sensors, which are less accurate.",
     citizenMore: "How we use them",
     nearCitizen: "{p} · median of {n} citizen sensors across Bucharest",
     factWhenCitizen: "Measured between {a} and {b}, {ago} · citizen sensors", factAtCitizen: "Measured at {b}, {ago} · citizen sensors",
     basisStart: "that was the average ratio between the two from 19 October to 21 November 2026",
     basisRolling: "that was the average ratio between the two over the last {n} hours when both measured ({a} – {b})",
-    stTitleCitizen: "Citizen sensors", stCitizenName: "Median of {n} Sensor.Community sensors", stCitizenSub: "all of Bucharest · corrected ×{f} · not official stations",
-    creditCitizen: 'Data: citizen sensors of the <a href="https://sensor.community/en/" target="_blank" rel="noopener">Sensor.Community</a> network (<a href="https://opendatacommons.org/licenses/dbcl/1-0/" target="_blank" rel="noopener">ODC DbCL 1.0</a> licence), while the official stations\' data (ANPM, through the European Environment Agency) is late. We use their median, corrected to the official stations. Forecast: Finnish Meteorological Institute, <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> model (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence). We adjust the forecast to the sensors. Adia is an independent project, not affiliated with any of these organisations.',
+    stTitleCitizen: "Citizen sensors", stCitizenName: "Median of {n} Sensor.Community sensors", stCitizenSub: "all of Bucharest · corrected ×{f} · not the national network's stations",
+    // whose station data the citizen sensors' correction comes from (air.json citizen_factor.via)
+    corr: { rnmca: 'For the correction, the data source is RNMCA (<a href="https://www.calitateaer.ro/" target="_blank" rel="noopener">calitateaer.ro</a>), data obtained free of charge through the RNMCA API, informative, not official.', eea: 'Data for the correction: ANPM, through the <a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">European Environment Agency</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence; provisional values).' },
+    creditCitizen: 'Data: citizen sensors of the <a href="https://sensor.community/en/" target="_blank" rel="noopener">Sensor.Community</a> network (<a href="https://opendatacommons.org/licenses/dbcl/1-0/" target="_blank" rel="noopener">ODC DbCL 1.0</a> licence), while the monitoring stations\' data is late. We use their median, corrected to the monitoring stations. {corr} Forecast: Finnish Meteorological Institute, <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> model (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence). We adjust the forecast to the sensors. Adia is an independent project, not affiliated with any of these organisations.',
     methodCitizen: [
-      "Right now the official stations' data is late, so we use Bucharest's citizen sensors (Sensor.Community). We take their median for each hour and multiply it by {f}, because they read lower than the official stations: {basis}. The value is the same for the whole city.",
-      "Low-cost sensors are less accurate than the official stations. Corrected, their median had a typical error of about 3.6 µg/m³ against the stations' median, and caught 88% of the smog hours. In fog it can read too high.",
+      "Right now the monitoring stations' data is late, so we use Bucharest's citizen sensors (Sensor.Community). We take their median for each hour and multiply it by {f}, because they read lower than the monitoring stations: {basis}. The value is the same for the whole city.",
+      "Low-cost sensors are less accurate than the monitoring stations. Corrected, their median had a typical error of about 3.6 µg/m³ against the stations' median, and caught 88% of the smog hours. In fog it can read too high.",
       "The forecast comes from the SILAM model, corrected by its typical gap to the sensors over the last week, and started from the latest measured value.",
     ],
   },
@@ -506,9 +519,10 @@ const curIndex = () => AC.air.curIndex(D);
 /* ---------- render ---------- */
 function render() {
   if (!D || !place) return;
-  const L = T[lang], C = D.source === "citizen";   // citizen: the official data is late, the values are the citizen sensors' median
+  const L = T[lang], C = D.source === "citizen";   // citizen: the station data is late, the values are the citizen sensors' median
   $("intro").innerHTML = L.intro;
-  $("credit").innerHTML = C ? L.creditCitizen : L.credit;
+  const via = D.official_via || [];   // which official channel the values came from (older air.json: none, the EEA copy)
+  $("credit").innerHTML = C ? fill(L.creditCitizen, { corr: ((D.citizen_factor || {}).via || ["eea"]).map(k => L.corr[k]).join(" ") }) : via.includes("rnmca") ? L.creditRnmca + (via.includes("eea") ? L.creditEeaToo : "") : L.credit;
   // the citizen sensors' factor: the starting value, or worked out by the hourly job from recent hours with both
   const cf = D.citizen_factor || { factor: D.citizen ? D.citizen.factor : 1.29, basis: null };
   const dm = iso => fmtH(new Date(iso), { day: "numeric", month: "long" });
@@ -564,7 +578,8 @@ function draw() {
   $("do").textContent = (old ? { good: L.dGoodOld, warn: L.dWarnOld, bad: L.dBadOld } : { good: L.dGood, warn: L.dWarn, bad: L.dBad })[lv];
   $("facts").innerHTML =
     `<li>${fill(L.factValue, { p: NAME[P], v: nf(v), a: lim(P)[0], b: lim(P)[1] })}</li>` +
-    `<li>${esc(fill(now.snap ? L.factAtCitizen : C ? L.factWhenCitizen : L.factWhen, { a: hh(e.L), b: now.snap ? now.to : hh(e.L + 1), ago: ago(e.ageMs) }))}</li>`;
+    `<li>${esc(fill(now.snap ? L.factAtCitizen : C ? L.factWhenCitizen : L.factWhen, { a: hh(e.L), b: now.snap ? now.to : hh(e.L + 1), ago: ago(e.ageMs) }))}</li>` +
+    (!C && (D.official_via || []).includes("rnmca") ? `<li class="src">${esc(L.factSrc)}</li>` : "");
   $("index").innerHTML = fill(L.factIndex, { i: esc(band.name), n: band.i + 1 });   // in the details
 
   tonight(e, cur, old ? null : lv);

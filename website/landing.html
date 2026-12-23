@@ -674,6 +674,7 @@ footer ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; color: var(--mut
     <li id="src-2"><span data-i18n-html="src2"></span></li>
     <li id="src-3"><span data-i18n="src3">Strøm-Tejsen, Zukowska, Wargocki, Wyon (2016), „The effects of bedroom air quality on sleep and next-day performance”, Indoor Air.</span> <a href="https://doi.org/10.1111/ina.12254" target="_blank" rel="noopener">doi.org/10.1111/ina.12254</a></li>
   </ol>
+  <p id="live-src" hidden></p>
   <p class="site-line" id="site-line"></p>
 </footer>
 
@@ -696,6 +697,13 @@ const T = {
     exSmall: "Peste 1.000 ppm de la 23:40 · diseară lasă ușa întredeschisă",
     // the card with the air outside now: the same words as the air page
     ncGo: "Vezi zona ta →",
+    // the card and the chart at the top, from RNMCA: its terms ask to say so visibly, with how the value is made
+    liveSrc: 'Aerul de acum, din partea de sus a paginii: <b>sursa datelor este RNMCA</b> (<a href="https://www.calitateaer.ro/" target="_blank" rel="noopener">calitateaer.ro</a>). Datele au fost obținute gratuit, prin API-ul RNMCA, și au caracter informativ, neoficial; cele mai noi sunt brute, încă nevalidate. Valoarea pentru centrul Bucureștiului e o medie a stațiilor apropiate, ponderată după distanță, rotunjită: <a href="metoda.html">cum calculăm</a>.',
+    // the same, while the page uses the citizen sensors: their correction is worked out from RNMCA's data
+    // whose station data the citizen sensors' correction comes from (air.json citizen_factor.via)
+    corr: { rnmca: 'Pentru corecție, sursa datelor este RNMCA (<a href="https://www.calitateaer.ro/" target="_blank" rel="noopener">calitateaer.ro</a>), date obținute gratuit prin API-ul RNMCA, cu caracter informativ, neoficial.', eea: 'Date pentru corecție: ANPM, prin <a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">Agenția Europeană de Mediu</a> (licență <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; valori provizorii).' },
+    liveSrcCitizen: 'Aerul de acum, din partea de sus a paginii: datele stațiilor de monitorizare întârzie, așa că folosim senzorii cetățenilor din rețeaua <a href="https://sensor.community/ro/" target="_blank" rel="noopener">Sensor.Community</a> (licență <a href="https://opendatacommons.org/licenses/dbcl/1-0/" target="_blank" rel="noopener">ODC DbCL 1.0</a>): mediana lor din București, corectată după stațiile de monitorizare. {corr} Detalii: <a href="metoda.html">cum calculăm</a>.',
+    fcSrc: 'Prognoza din grafic: Institutul Meteorologic Finlandez, modelul <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> (licență <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), ajustată după {to}.', fcTo: { stations: "stațiile din zonă", citizen: "senzorii cetățenilor" },
     nc: {
       label: "Afară, acum · București", labelOld: "Afară, la ultima măsurătoare · București",
       big: { good: "Poți aerisi", warn: "Aerisește scurt", bad: "Ține geamul închis" },
@@ -708,7 +716,7 @@ const T = {
       none: { label: "Aerul de lângă tine", big: "Vezi aerul de acum", line: "Acum și la noapte, în zona ta din București." },
     },
     // the chart under the card (site.js, AC.air.chart)
-    nch: { cap: "{p} afară, în București · µg/m³", measured: "măsurat", forecast: "prognoză", nowLine: "acum", night: "noapte", noData: "fără date",
+    nch: { cap: "{p} afară, în București · µg/m³", capSrc: "{p} afară, în București · µg/m³ · măsurători: RNMCA, obținute gratuit prin API, informative, neoficiale · prognoză: SILAM", measured: "măsurat", forecast: "prognoză", nowLine: "acum", night: "noapte", noData: "fără date",
            chartAria: "{p} afară, în București: în ultimele 12 ore între {lo} și {hi} µg/m³. Prognoză pentru următoarele 24 de ore: cel mult {fmax} µg/m³, în jurul orei {fat}.",
            chartAriaNoFc: "{p} afară, în București: în ultimele 12 ore între {lo} și {hi} µg/m³. Fără prognoză.",
            bands: { good: "bun", warn: "moderat", bad: "smog" } },
@@ -754,7 +762,7 @@ const T = {
     ndWinBtn: "Geam deschis", ndDoorBtn: "Ușă deschisă", ndReset: "De la capăt", ndKeyWin: "geam deschis", ndKeyDoor: "ușă deschisă", ndKeyAhead: "punctat: încotro merge CO₂", ndCap: "Ecranul Adia de pe noptieră, de aproape",
     ndCo2K: "CO₂ în cameră", ndPmK: "PM2.5 afară", ndOverK: "Peste 1.500 ppm", ndSmogK: "Geam deschis pe smog",
     ndMore: "Grafic, cifre și cum e calculată", ndTasks: "Trei lucruri de încercat", ndT1: "Totul închis", ndT2: "Dormi cu geamul deschis", ndT3: "Fă ce spune Adia", ndAuto: "Arată-mi",
-    ndNote: 'O estimare, nu o măsurătoare. La fel ca în calculul de mai jos<sup><a href="#src-1">1</a></sup>, pornim de la 2 adulți într-un dormitor de 12 m², 600 ppm la 23:00 și 0,4 schimburi de aer pe oră cu geamul închis (circa 3 cu geamul deschis puțin). Ușa deschisă adaugă 50 m³ de aer din restul casei. Punctele roșii din cameră arată, aproximativ, când intră smogul. Sfatul Adia e simplificat aici, cu aceleași praguri ca pagina <a href="aer.html" data-air>„Aerul de lângă tine”</a> (smog: peste 25 µg/m³). PM2.5 afară: mediana orară a celor 23 de stații oficiale din București<sup><a href="#src-2">2</a></sup>, în nopțile de 12–13 noiembrie și 26–27 octombrie 2026. Ce faci aici rămâne în browserul tău.',
+    ndNote: 'O estimare, nu o măsurătoare. La fel ca în calculul de mai jos<sup><a href="#src-1">1</a></sup>, pornim de la 2 adulți într-un dormitor de 12 m², 600 ppm la 23:00 și 0,4 schimburi de aer pe oră cu geamul închis (circa 3 cu geamul deschis puțin). Ușa deschisă adaugă 50 m³ de aer din restul casei. Punctele roșii din cameră arată, aproximativ, când intră smogul. Sfatul Adia e simplificat aici, cu aceleași praguri ca pagina <a href="aer.html" data-air>„Aerul de lângă tine”</a> (smog: peste 25 µg/m³). PM2.5 afară: mediana orară a celor 23 de stații de monitorizare din București<sup><a href="#src-2">2</a></sup>, în nopțile de 12–13 noiembrie și 26–27 octombrie 2026. Ce faci aici rămâne în browserul tău.',
     nd: {
       play: "Pornește noaptea", pause: "Pauză", again: "Încă o dată",
       nightsAria: "Alege noaptea", range: "Ora din noapte",
@@ -786,6 +794,11 @@ const T = {
     exTag: "Example screen", exMeta: "19.5 °C · 52%", exLabel: "Last night", exBig: "7 hours of stale air",
     exSmall: "Above 1,000 ppm from 23:40 · tonight leave the door ajar",
     ncGo: "See your area →",
+    liveSrc: 'The air now, at the top of the page: <b>the data source is RNMCA</b> (<a href="https://www.calitateaer.ro/" target="_blank" rel="noopener">calitateaer.ro</a>). The data was obtained free of charge through the RNMCA API and is informative, not official; the newest values are raw, not yet validated. The value for central Bucharest is an average of the nearby stations, weighted by distance, rounded: <a href="metoda.html">how we calculate</a>.',
+    // whose station data the citizen sensors' correction comes from (air.json citizen_factor.via)
+    corr: { rnmca: 'For the correction, the data source is RNMCA (<a href="https://www.calitateaer.ro/" target="_blank" rel="noopener">calitateaer.ro</a>), data obtained free of charge through the RNMCA API, informative, not official.', eea: 'Data for the correction: ANPM, through the <a href="https://www.eea.europa.eu/en/legal-notice" target="_blank" rel="noopener">European Environment Agency</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence; provisional values).' },
+    liveSrcCitizen: 'The air now, at the top of the page: the monitoring stations\' data is late, so we use the citizen sensors of the <a href="https://sensor.community/en/" target="_blank" rel="noopener">Sensor.Community</a> network (<a href="https://opendatacommons.org/licenses/dbcl/1-0/" target="_blank" rel="noopener">ODC DbCL 1.0</a> licence): their median for Bucharest, corrected to the monitoring stations. {corr} Details: <a href="metoda.html">how we calculate</a>.',
+    fcSrc: 'The forecast in the chart: Finnish Meteorological Institute, <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> model (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence), adjusted to {to}.', fcTo: { stations: "the local stations", citizen: "the citizen sensors" },
     nc: {
       label: "Outside, now · Bucharest", labelOld: "Outside, at the last reading · Bucharest",
       big: { good: "You can air the room", warn: "Air the room briefly", bad: "Keep the window shut" },
@@ -797,7 +810,7 @@ const T = {
       morning: "Morning: smog · shut the window.", goCity: "See the forecast →",
       none: { label: "The air near you", big: "See the air right now", line: "Now and tonight, in your part of Bucharest." },
     },
-    nch: { cap: "{p} outside, Bucharest · µg/m³", measured: "measured", forecast: "forecast", nowLine: "now", night: "night", noData: "no data",
+    nch: { cap: "{p} outside, Bucharest · µg/m³", capSrc: "{p} outside, Bucharest · µg/m³ · measurements: RNMCA, obtained free through its API, informative, unofficial · forecast: SILAM", measured: "measured", forecast: "forecast", nowLine: "now", night: "night", noData: "no data",
            chartAria: "{p} outside, Bucharest: between {lo} and {hi} µg/m³ over the last 12 hours. Forecast for the next 24 hours: at most {fmax} µg/m³, around {fat}.",
            chartAriaNoFc: "{p} outside, Bucharest: between {lo} and {hi} µg/m³ over the last 12 hours. No forecast.",
            bands: { good: "good", warn: "moderate", bad: "smog" } },
@@ -843,7 +856,7 @@ const T = {
     ndWinBtn: "Window open", ndDoorBtn: "Door open", ndReset: "Start over", ndKeyWin: "window open", ndKeyDoor: "door open", ndKeyAhead: "dotted: where CO₂ is heading", ndCap: "Adia's screen on the nightstand, up close",
     ndCo2K: "CO₂ in the room", ndPmK: "PM2.5 outside", ndOverK: "Above 1,500 ppm", ndSmogK: "Window open in smog",
     ndMore: "Chart, numbers and how it's calculated", ndTasks: "Three things to try", ndT1: "Keep everything shut", ndT2: "Sleep with the window open", ndT3: "Do what Adia says", ndAuto: "Show me",
-    ndNote: 'An estimate, not a measurement. Like the calculation below<sup><a href="#src-1">1</a></sup>, it assumes 2 adults in a 12 m² bedroom, 600 ppm at 23:00 and 0.4 air changes per hour with the window shut (about 3 with it open a crack). The open door adds 50 m³ of air from the rest of the home. The red dots in the room show, roughly, when smog gets in. Adia\'s advice is simplified here, with the same limits as the <a href="aer.html" data-air>“air near you”</a> page (smog: above 25 µg/m³). Outdoor PM2.5: hourly median of Bucharest\'s 23 official stations<sup><a href="#src-2">2</a></sup>, on the nights of 12–13 November and 26–27 October 2026. What you do here stays in your browser.',
+    ndNote: 'An estimate, not a measurement. Like the calculation below<sup><a href="#src-1">1</a></sup>, it assumes 2 adults in a 12 m² bedroom, 600 ppm at 23:00 and 0.4 air changes per hour with the window shut (about 3 with it open a crack). The open door adds 50 m³ of air from the rest of the home. The red dots in the room show, roughly, when smog gets in. Adia\'s advice is simplified here, with the same limits as the <a href="aer.html" data-air>“air near you”</a> page (smog: above 25 µg/m³). Outdoor PM2.5: hourly median of Bucharest\'s 23 monitoring stations<sup><a href="#src-2">2</a></sup>, on the nights of 12–13 November and 26–27 October 2026. What you do here stays in your browser.',
     nd: {
       play: "Play the night", pause: "Pause", again: "Play again",
       nightsAria: "Pick a night", range: "Time of night",
@@ -876,9 +889,9 @@ const V = {
   },
   smog: {
     ro: { h1a: "Smogul vine seara.", h1b: "În București, particulele fine ating maximul în jurul orelor 20–21, exact când mulți aerisesc înainte de culcare.",
-          lead: "Adia îți spune când e bine să deschizi geamul și când să-l ții închis, pe baza stațiilor oficiale din zona ta." },
+          lead: "Adia îți spune când e bine să deschizi geamul și când să-l ții închis, pe baza stațiilor de monitorizare din zona ta." },
     en: { h1a: "Smog comes in the evening.", h1b: "In Bucharest, fine particles peak around 20:00–21:00, just when many people air the room before bed.",
-          lead: "Adia tells you when it's fine to open the window and when to keep it shut, using the official stations near you." },
+          lead: "Adia tells you when it's fine to open the window and when to keep it shut, using the monitoring stations near you." },
   },
   copil: {
     ro: { h1a: "Ce aer respiră copilul tău noaptea?", h1b: "Cu ușa închisă, aerul din cameră se încarcă până dimineața. Iar afară poate fi smog.",
@@ -928,16 +941,18 @@ function liveAdvice() {
 function homeChart(a) {
   const fig = $("now-chart"), S = T[lang].nch;
   fig.hidden = false;   // shown first, so the chart is drawn at the width it gets
-  $("nch-cap").textContent = fill(S.cap, { p: a.e.P === "pm10" ? "PM10" : "PM2.5" });
+  $("nch-cap").textContent = fill(rnmcaShown() ? S.capSrc : S.cap, { p: a.e.P === "pm10" ? "PM10" : "PM2.5" });
   let ok = false;
   try { ok = AC.air.chart($("h-chart"), $("h-key"), AIR, a.e, a.cur, S, { lang, back: 12, ahead: 24, height: 210, bands: S.bands }); }
   catch (err) { console.error(err); }
   fig.hidden = !ok;
 }
+const rnmcaShown = () => AIR && AIR.source !== "citizen" && (AIR.official_via || []).includes("rnmca");
 function nowCard() {
   const C = T[lang].nc, a = liveAdvice();
   if (!a) {
     $("now-card").className = "now-card none"; $("nav-air").className = "nav-air"; $("now-chart").hidden = true;
+    $("live-src").innerHTML = ""; $("live-src").hidden = true;
     $("nc-label").textContent = C.none.label; $("nc-verdict").textContent = C.none.big; $("nc-line").textContent = C.none.line; $("nc-facts").textContent = "";
     document.querySelector(".nc-go").textContent = T[lang].ncGo;
     return;
@@ -955,11 +970,17 @@ function nowCard() {
   $("now-card").className = "now-card " + n.level;
   $("nav-air").className = "nav-air " + n.level + (n.old ? " old" : "");   // the dot pulses only for a fresh reading
   homeChart(a);
+  // the sources of what's shown at the top: RNMCA's statement (its terms; the citizen sensors' credit while they're
+  // used) and SILAM's credit, when the chart shows
+  const L = T[lang], cit = AIR.source === "citizen", corr = ((AIR.citizen_factor || {}).via || ["eea"]).map(k => L.corr[k]).join(" ");
+  const src = [rnmcaShown() ? L.liveSrc : cit ? fill(L.liveSrcCitizen, { corr }) : "",
+               $("now-chart").hidden ? "" : fill(L.fcSrc, { to: L.fcTo[cit ? "citizen" : "stations"] })].filter(Boolean).join(" ");
+  $("live-src").innerHTML = src; $("live-src").hidden = !src;
   $("nc-label").textContent = n.old ? C.labelOld : C.label;
   $("nc-verdict").textContent = C.big[n.level];
   $("nc-line").textContent = line;
   // citizen sensors: "measured at 10:17" (a snapshot); stations: "measured 09:00–10:00" (the hours stay on one line)
-  $("nc-facts").textContent = fill(n.snap ? C.factsAt : C.facts, { p: n.P === "pm10" ? "PM10" : "PM2.5", v: Math.round(n.v), t: n.snap ? n.to : `${n.from}\u2060–\u2060${n.to}` });
+  $("nc-facts").textContent = fill(n.snap ? C.factsAt : C.facts, { p: n.P === "pm10" ? "PM10" : "PM2.5", v: Math.round(n.v), t: n.snap ? n.to : `${n.from}\u2060–\u2060${n.to}` }) + (rnmcaShown() ? " · RNMCA" : "");
   // citizen sensors: one value for the whole city, so the link promises the forecast, not "your area"
   document.querySelector(".nc-go").textContent = AIR.source === "citizen" ? C.goCity : T[lang].ncGo;
 }

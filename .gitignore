@@ -20,6 +20,7 @@
 !/website/build.py
 !/website/air_job.py
 !/website/eea.py
+!/website/rnmca.py
 !/website/sensor_community.py
 !/website/smog_alert.py
 !/website/fonts/

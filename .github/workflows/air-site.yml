@@ -1,7 +1,8 @@
-# Every hour: fetch the newest official readings and the SILAM forecast, publish data/air.json on GitHub Pages
+# Every hour: fetch the newest official readings (RNMCA's API; the EEA copy if that's late) and the SILAM forecast, publish data/air.json on GitHub Pages
 # (the Netlify site passes /data/* through to it), then send the smog-night emails if it's evening and smog is coming.
 # While the official readings are late (over 4 h), the page uses the Sensor.Community citizen sensors instead.
-# Setup (once): Settings -> Pages -> Source: "GitHub Actions"; for the alerts, the Brevo secret and variables below.
+# Setup (once): Settings -> Pages -> Source: "GitHub Actions"; the RNMCA login as the secrets RNMCA_USER and
+# RNMCA_PASSWORD (a personal account: never in a file, never shared); for the alerts, the Brevo secret and variables below.
 name: air-site
 
 on:
@@ -9,7 +10,7 @@ on:
     - cron: "17 * * * *"   # every hour at :17 (GitHub may start it a few minutes late)
   push:
     branches: [main]
-    paths: ["website/air_job.py", "website/eea.py", "website/sensor_community.py", "website/build.py", "website/smog_alert.py", "website/site.js",
+    paths: ["website/air_job.py", "website/rnmca.py", "website/eea.py", "website/sensor_community.py", "website/build.py", "website/smog_alert.py", "website/site.js",
             "website/data/stations.json", ".github/workflows/air-site.yml"]
   workflow_dispatch:
 
@@ -36,8 +37,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install numpy polars requests
-      # The citizen sensors' recent hours (website/cache, a small JSON file), carried from run to run: the backup
-      # needs today's earlier hours, which Sensor.Community only archives after midnight. Each run saves a new copy.
+      # website/cache, carried from run to run (each run saves a new copy): the citizen sensors' recent hours (the
+      # backup needs today's earlier hours, which Sensor.Community only archives after midnight), and RNMCA's last
+      # week (so each run asks only for the last day, and once a day for the whole week instead).
       - uses: actions/cache/restore@v4
         with:
           path: website/cache
@@ -47,6 +49,8 @@ jobs:
       # and the previous data stays online.
       - run: python website/air_job.py
         env:
+          RNMCA_USER: ${{ secrets.RNMCA_USER }}           # without them the job uses the EEA copy, then the citizen sensors
+          RNMCA_PASSWORD: ${{ secrets.RNMCA_PASSWORD }}
           SITE_URL: ${{ vars.SITE_URL }}   # sent in the User-Agent (Sensor.Community asks clients to identify themselves)
       - uses: actions/cache/save@v4
         if: always()

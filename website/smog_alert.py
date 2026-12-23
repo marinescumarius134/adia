@@ -42,8 +42,10 @@ TXT = {
         "shortAt": "Dacă aerisești, fă-o scurt, în jurul orei {a}.", "noAir": "Și seara e mai bine să ții geamul închis.",
         "shutNight": "Noaptea, ține geamul închis.", "shutAll": "Ține geamul închis și seara, și noaptea.",
         "now": "Acum, în {city}: {p} {v} µg/m³, măsurat între {a} și {b}.",
-        "go": "Vezi aerul de lângă tine", "small": "Prognoza poate greși, mai ales pentru orele mai îndepărtate. Estimare din stațiile oficiale (ANPM, prin Agenția Europeană de Mediu) și prognoza SILAM (Institutul Meteorologic Finlandez). Nu sunt sfaturi medicale.",
-        "smallCitizen": "Prognoza poate greși, mai ales pentru orele mai îndepărtate. Datele stațiilor oficiale întârzie, așa că estimarea vine din senzorii cetățenilor (Sensor.Community, mediana din București, mai puțin precisă decât stațiile oficiale) și prognoza SILAM (Institutul Meteorologic Finlandez). Nu sunt sfaturi medicale.",
+        "go": "Vezi aerul de lângă tine", "small": "Prognoza poate greși, mai ales pentru orele mai îndepărtate. Estimare din stațiile de monitorizare (sursa datelor: RNMCA; obținute gratuit prin API-ul RNMCA; informative, neoficiale) și prognoza SILAM (Institutul Meteorologic Finlandez). Nu sunt sfaturi medicale.",
+        "smallEea": "Prognoza poate greși, mai ales pentru orele mai îndepărtate. Estimare din stațiile de monitorizare (ANPM, prin Agenția Europeană de Mediu) și prognoza SILAM (Institutul Meteorologic Finlandez). Nu sunt sfaturi medicale.",
+        "corr": {"rnmca": "sursa datelor: RNMCA; obținute gratuit prin API-ul RNMCA; informative, neoficiale", "eea": "date ANPM, prin Agenția Europeană de Mediu"},
+        "smallCitizen": "Prognoza poate greși, mai ales pentru orele mai îndepărtate. Datele stațiilor de monitorizare întârzie, așa că estimarea vine din senzorii cetățenilor (Sensor.Community, mediana din București, mai puțin precisă decât stațiile de monitorizare și corectată după ele; pentru corecție, {corr}) și prognoza SILAM (Institutul Meteorologic Finlandez). Nu sunt sfaturi medicale.",
         "why": "Primești acest e-mail pentru că te-ai abonat la alertele de smog Adia pentru {city}.", "unsub": "Dezabonează-te",
         "subject": "Smog probabil la noapte în {city} ({a}–{b})", "subjectAll": "Smog probabil toată noaptea în {city}",
     },
@@ -53,8 +55,10 @@ TXT = {
         "shortAt": "If you air the room, keep it brief, around {a}.", "noAir": "Better to keep the window shut this evening too.",
         "shutNight": "Keep the window shut overnight.", "shutAll": "Keep the window shut this evening and tonight.",
         "now": "Now in {city}: {p} {v} µg/m³, measured between {a} and {b}.",
-        "go": "See the air near you", "small": "Forecasts can be off, especially further ahead. Estimated from the official stations (ANPM, through the European Environment Agency) and the SILAM forecast (Finnish Meteorological Institute). Not medical advice.",
-        "smallCitizen": "Forecasts can be off, especially further ahead. The official stations' data is late, so this is estimated from citizen sensors (Sensor.Community, the Bucharest median, less accurate than the official stations) and the SILAM forecast (Finnish Meteorological Institute). Not medical advice.",
+        "go": "See the air near you", "small": "Forecasts can be off, especially further ahead. Estimated from the monitoring stations (data source: RNMCA; obtained free through the RNMCA API; informative, unofficial) and the SILAM forecast (Finnish Meteorological Institute). Not medical advice.",
+        "smallEea": "Forecasts can be off, especially further ahead. Estimated from the monitoring stations (ANPM, through the European Environment Agency) and the SILAM forecast (Finnish Meteorological Institute). Not medical advice.",
+        "corr": {"rnmca": "data source: RNMCA; obtained free through the RNMCA API; informative, unofficial", "eea": "ANPM data, through the European Environment Agency"},
+        "smallCitizen": "Forecasts can be off, especially further ahead. The monitoring stations' data is late, so this is estimated from citizen sensors (Sensor.Community, the Bucharest median, less accurate than the monitoring stations and corrected to them; for the correction, {corr}) and the SILAM forecast (Finnish Meteorological Institute). Not medical advice.",
         "why": "You're receiving this email because you signed up for Adia smog alerts for {city}.", "unsub": "Unsubscribe",
     },
 }
@@ -190,11 +194,14 @@ def operator() -> str:
     return m.group(1).strip() if m else ""
 
 
-def email_html(city: dict, P: str, ro: dict, en: dict, site: str, source: str = "official") -> str:
+def email_html(city: dict, P: str, ro: dict, en: dict, site: str, source: str = "official", corr: tuple = ("eea",)) -> str:
+    """source: \"official\" (RNMCA's API), \"eea\" (the EEA copy) or \"citizen\": the small print names the right one.
+    corr: whose station data the citizen sensors' correction comes from (air.json citizen_factor.via)."""
     e = html.escape
     def block(x: dict, lang: str) -> str:
         X = TXT[lang]
         v = f"{x['now_v']:.0f}"
+        small = X[{"citizen": "smallCitizen", "eea": "smallEea"}.get(source, "small")].replace("{corr}", "; ".join(X["corr"][k] for k in corr))
         link = f"{site}/aer.html?src=alerta#{lang}"   # the site opens in English unless the link says #ro
         return (
             f'<h1 style="font:700 22px/1.3 Arial,sans-serif;margin:0 0 10px">{e(x["big"])}</h1>'
@@ -202,7 +209,7 @@ def email_html(city: dict, P: str, ro: dict, en: dict, site: str, source: str = 
             f'<p style="font:15px/1.5 Arial,sans-serif;margin:0 0 16px;color:#333">{e(X["now"].format(city=city[lang], p=NAME[P], v=v, a=x["now_a"], b=x["now_b"]))}</p>'
             f'<p style="margin:0 0 18px"><a href="{e(link)}" style="display:inline-block;background:#a8520a;color:#fff;text-decoration:none;'
             f'font:600 15px Arial,sans-serif;padding:11px 16px;border-radius:8px">{e(X["go"])} →</a></p>'
-            f'<p style="font:13px/1.5 Arial,sans-serif;margin:0;color:#555">{e(X["smallCitizen" if source == "citizen" else "small"])}</p>'
+            f'<p style="font:13px/1.5 Arial,sans-serif;margin:0;color:#555">{e(small)}</p>'
         )
     op = operator()
     foot = " ".join(
@@ -300,7 +307,9 @@ def main() -> int:
         if len(ro["bad"]) < MIN_SMOG_HOURS:
             print(f"{city['en']}: {len(ro['bad'])} smog hour(s) tonight, no alert")
             continue
-        subj, body = subject(city, ro), email_html(city, e["P"], ro, en, site, D.get("source", "official"))
+        # station data from RNMCA's API, or only from the EEA copy (older air.json: no official_via, the EEA copy)
+        source = "citizen" if D.get("source") == "citizen" else "official" if "rnmca" in (D.get("official_via") or []) else "eea"
+        subj, body = subject(city, ro), email_html(city, e["P"], ro, en, site, source, tuple((D.get("citizen_factor") or {}).get("via") or ["eea"]))
         name = f"smog-{local:%Y-%m-%d}-{city['key']}"
         print(f"{city['en']}: {len(ro['bad'])} smog hours tonight -> {name}: {subj}")
         print("   ", ro["big"], ro["sub"])

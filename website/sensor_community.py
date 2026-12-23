@@ -193,15 +193,18 @@ def learn(store: dict, official: pl.DataFrame, citizen: pl.DataFrame) -> int:
     o = _city(official.filter(pl.col("pollutant") == "pm25"), MIN_STATIONS).select("ts", pl.col("value").alias("o"))
     c = _city(citizen, MIN_SENSORS).select("ts", pl.col("value").alias("c"))
     both = o.join(c, on="ts")
+    # which channel the hour's official values came from ("rnmca", "eea" or "eea+rnmca"): the pages credit it
+    via = {} if "via" not in official.columns else dict(
+        official.filter(pl.col("pollutant") == "pm25").group_by("ts").agg(pl.col("via").unique().sort().str.join("+")).iter_rows())
     pairs = store.setdefault("pairs", {})
     for t, ov, cv in both.iter_rows():
-        pairs[_hour(t)] = [round(ov, 2), round(cv, 2)]   # later runs overwrite: the archive's hourly means replace snapshots
+        pairs[_hour(t)] = [round(ov, 2), round(cv, 2), via.get(t, "eea")]   # later runs overwrite: the archive's hourly means replace snapshots
     store["pairs"] = {k: pairs[k] for k in sorted(pairs)[-PAIR_HOURS:]}   # by count, not age: a long gap keeps the last ones
     return both.height
 
 
 def factor(store: dict) -> tuple[float, dict | None]:
-    """The correction factor now, and what it's based on (None: the starting FACTOR)."""
+    """The correction factor now, and what it's based on (None: the starting FACTOR, from the EEA copy's data)."""
     pairs = store.get("pairs", {})
     c = sum(v[1] for v in pairs.values())
     if len(pairs) < MIN_PAIR_HOURS or c <= 0:
@@ -209,4 +212,5 @@ def factor(store: dict) -> tuple[float, dict | None]:
     f = min(max(sum(v[0] for v in pairs.values()) / c, FACTOR_RANGE[0]), FACTOR_RANGE[1])
     iso = lambda h: h + ":00:00Z"  # noqa: E731
     keys = sorted(pairs)
-    return round(f, 2), {"hours": len(pairs), "from": iso(keys[0]), "to": iso(keys[-1])}
+    via = sorted({x for v in pairs.values() for x in (v[2] if len(v) > 2 else "eea").split("+")})   # older pairs: the EEA copy
+    return round(f, 2), {"hours": len(pairs), "from": iso(keys[0]), "to": iso(keys[-1]), "via": via}

@@ -1,6 +1,7 @@
 [
  {
   "code": "RO0236A",
+  "rnmca": "B-15",
   "name": "B-15",
   "place": "Colentina",
   "lat": 44.46806,
@@ -12,6 +13,7 @@
  },
  {
   "code": "RO0235A",
+  "rnmca": "B-14",
   "name": "B-14",
   "place": "Grozăvești",
   "lat": 44.44618,
@@ -23,6 +25,7 @@
  },
  {
   "code": "RO0246A",
+  "rnmca": "B-25",
   "name": "B-25",
   "place": "Sintești",
   "lat": 44.30011,
@@ -34,6 +37,7 @@
  },
  {
   "code": "RO0068A",
+  "rnmca": "B-4",
   "name": "B-4",
   "place": "Berceni",
   "lat": 44.38391,
@@ -45,6 +49,7 @@
  },
  {
   "code": "RO0069A",
+  "rnmca": "B-5",
   "name": "B5 Drumul Taberei",
   "place": "Odăi",
   "lat": 44.41167,
@@ -56,6 +61,7 @@
  },
  {
   "code": "RO0065A",
+  "rnmca": "B-1",
   "name": "B-1",
   "place": "Militari",
   "lat": 44.44727,
@@ -67,6 +73,7 @@
  },
  {
   "code": "RO0238A",
+  "rnmca": "B-17",
   "name": "B-17",
   "place": "Centrul Civic",
   "lat": 44.41974,
@@ -78,6 +85,7 @@
  },
  {
   "code": "RO0067A",
+  "rnmca": "B-3",
   "name": "B-3",
   "place": "Obor",
   "lat": 44.44492,
@@ -89,6 +97,7 @@
  },
  {
   "code": "RO0240A",
+  "rnmca": "B-19",
   "name": "B-19",
   "place": "13 Septembrie",
   "lat": 44.42268,
@@ -100,6 +109,7 @@
  },
  {
   "code": "RO0230A",
+  "rnmca": "B-10",
   "name": "B-10",
   "place": "Militari Residence",
   "lat": 44.46039,
@@ -111,6 +121,7 @@
  },
  {
   "code": "RO0242A",
+  "rnmca": "B-21",
   "name": "B-21",
   "place": "Berceni",
   "lat": 44.38614,
@@ -122,6 +133,7 @@
  },
  {
   "code": "RO0070A",
+  "rnmca": "B-6",
   "name": "B6 Cercul Militar",
   "place": "Centrul Civic",
   "lat": 44.42889,
@@ -133,6 +145,7 @@
  },
  {
   "code": "RO0237A",
+  "rnmca": "B-16",
   "name": "B-16",
   "place": "Centrul Civic",
   "lat": 44.43214,
@@ -144,6 +157,7 @@
  },
  {
   "code": "RO0244A",
+  "rnmca": "B-23",
   "name": "B-23",
   "place": "Giulești Sârbi",
   "lat": 44.47031,
@@ -155,6 +169,7 @@
  },
  {
   "code": "RO0250A",
+  "rnmca": "B-29",
   "name": "B-29",
   "place": "Odăile",
   "lat": 44.55027,
@@ -166,6 +181,7 @@
  },
  {
   "code": "RO0241A",
+  "rnmca": "B-20",
   "name": "B-20",
   "place": "Berceni",
   "lat": 44.39268,
@@ -177,6 +193,7 @@
  },
  {
   "code": "RO0239A",
+  "rnmca": "B-18",
   "name": "B-18",
   "place": "Militari",
   "lat": 44.43411,
@@ -188,6 +205,7 @@
  },
  {
   "code": "RO0234A",
+  "rnmca": "B-13",
   "name": "B-13",
   "place": "Obor",
   "lat": 44.45076,
@@ -199,6 +217,7 @@
  },
  {
   "code": "RO0231A",
+  "rnmca": "B-11",
   "name": "B-11",
   "place": "Cartierul Latin",
   "lat": 44.36974,
@@ -210,6 +229,7 @@
  },
  {
   "code": "RO0066A",
+  "rnmca": "B-2",
   "name": "B-2",
   "place": "Titan - Balta Albă",
   "lat": 44.41797,
@@ -221,6 +241,7 @@
  },
  {
   "code": "RO0249A",
+  "rnmca": "B-28",
   "name": "B-28",
   "place": "Glina",
   "lat": 44.38578,
@@ -232,6 +253,7 @@
  },
  {
   "code": "RO0233A",
+  "rnmca": "B-12",
   "name": "B-12",
   "place": "Centrul Civic",
   "lat": 44.42548,
@@ -243,6 +265,7 @@
  },
  {
   "code": "RO0247A",
+  "rnmca": "B-26",
   "name": "B-26",
   "place": "Pipera",
   "lat": 44.49926,
@@ -254,6 +277,7 @@
  },
  {
   "code": "RO0248A",
+  "rnmca": "B-27",
   "name": "B-27",
   "place": "Voluntari",
   "lat": 44.48824,
@@ -265,6 +289,7 @@
  },
  {
   "code": "RO0071A",
+  "rnmca": "B-7",
   "name": "B-7",
   "place": "Măgurele",
   "lat": 44.34922,
@@ -276,6 +301,7 @@
  },
  {
   "code": "RO0245A",
+  "rnmca": "B-24",
   "name": "B-24",
   "place": "Văcărești",
   "lat": 44.4071,
@@ -287,6 +313,7 @@
  },
  {
   "code": "RO0229A",
+  "rnmca": "B-9",
   "name": "B-9",
   "place": "Bucureștii Noi",
   "lat": 44.49181,
@@ -298,6 +325,7 @@
  },
  {
   "code": "RO0243A",
+  "rnmca": "B-22",
   "name": "B-22",
   "place": "Titan - Balta Albă",
   "lat": 44.41851,

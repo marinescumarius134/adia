@@ -1,9 +1,12 @@
 """Hourly data for the "Aerul de lângă tine" page: writes data/air.json.
 
 Sources (all free for this use, with credit on the page):
-  * now:      official stations of Romania's national air-quality monitoring network, through the
-              European Environment Agency's Air Quality Download Service (CC BY). These are
-              provisional (unverified) values. Fetched by eea.py next to this file.
+  * now:      official stations of Romania's national air-quality monitoring network (RNMCA), straight from
+              its API (rnmca.py; a personal account, login in the GitHub secrets). The newest hours are raw,
+              older ones validated by the county agency. The terms ask every page to say: source RNMCA,
+              obtained free through the API, informative and unofficial; the pages do (air.json official_via).
+  * 2nd:      the same stations through the European Environment Agency (eea.py, CC BY, provisional values),
+              only when RNMCA is late or fails. Its copy stopped on 23 Nov 2026.
   * backup:   when the newest official reading is over OFFICIAL_MAX_AGE_H old, the corrected median of the
               Sensor.Community citizen sensors (DbCL 1.0) instead; see sensor_community.py. The page says so.
   * forecast: FMI SILAM Europe air-quality forecast (CC BY 4.0), one point per area, from FMI's
@@ -32,6 +35,7 @@ import numpy as np
 import polars as pl
 
 import eea
+import rnmca
 import sensor_community
 from eea import http
 
@@ -94,7 +98,10 @@ def refresh_stations() -> None:
         if place is None:
             place = _place(s["lat"], s["lon"])
             time.sleep(1.1)  # Nominatim allows one request per second
-        rows.append(dict(code=code, name=s["name"], place=place, lat=round(s["lat"], 5), lon=round(s["lon"], 5), area=s["area"],
+        # rnmca: the station's code in the RNMCA API ("B-5"), set by hand from the names and checked against the
+        # coordinates on 23 Dec 2026; a new station needs one added, or it only gets EEA data
+        rows.append(dict(code=code, rnmca=old.get(code, {}).get("rnmca"), name=s["name"], place=place,
+                         lat=round(s["lat"], 5), lon=round(s["lon"], 5), area=s["area"],
                          type=next((v for k, v in TYPES.items() if k in kind), "other"),
                          pm25="PM2.5" in pollutants, pm10="PM10" in pollutants))
     DATA.mkdir(exist_ok=True)
@@ -106,7 +113,7 @@ def refresh_stations() -> None:
 
 
 def clean(meas: pl.DataFrame, area_of: dict[str, str]) -> tuple[pl.DataFrame, dict[str, int]]:
-    """Drop readings that are very likely wrong. The values are provisional, so the network has not checked them yet.
+    """Drop readings that are very likely wrong. The newest values are raw: the network hasn't checked them yet.
     The same rules apply to the citizen sensors. area_of: station_id -> area name.
 
     * zero or negative: below what the instruments can resolve, or a fault
@@ -211,16 +218,32 @@ def main() -> None:
     except Exception as e:  # the official data doesn't need them
         print(f"Sensor.Community live data failed: {e}", file=sys.stderr)
 
+    # official readings: RNMCA's own API first; the EEA copy only if RNMCA is late or fails (it fills the gaps,
+    # RNMCA wins where both have an hour)
+    fresh = lambda t: t is not None and plain(now) - (t + timedelta(hours=1)) <= timedelta(hours=OFFICIAL_MAX_AGE_H)  # noqa: E731
+    parts, rn_info = [], None
     try:
-        meas = eea.fetch({r["code"] for r in rows}, ["pm25", "pm10"], start, end)
-    except Exception as e:  # the backup may still work
-        print(f"EEA download failed: {e}", file=sys.stderr)
-        meas = pl.DataFrame()
+        rn, rn_info = rnmca.fetch(rows, start, end)
+        how = (f"{rn_info['interval']} asked, {rn_info['bytes'] // 1024} KB" if rn_info["interval"]
+               else "no request: the last one was under 45 min ago")
+        print(f"  rnmca: {rn.height} readings ({how}), states {rn_info['states']}", flush=True)
+        if not rn.is_empty():
+            parts.append(rn.with_columns(pl.lit("rnmca").alias("via")))
+    except Exception as e:  # the EEA copy, or the citizen sensors, may still work
+        print(f"RNMCA failed: {e}", file=sys.stderr)
+    if not parts or not fresh(newest_hour(parts[0], len(rows))):
+        try:
+            ee = eea.fetch({r["code"] for r in rows}, ["pm25", "pm10"], start, end)
+            if not ee.is_empty():
+                parts.append(ee.with_columns(pl.lit("eea").alias("via")))
+        except Exception as e:  # the backup may still work
+            print(f"EEA download failed: {e}", file=sys.stderr)
+    meas = pl.concat(parts, how="vertical_relaxed").unique(["station_id", "pollutant", "ts"], keep="first", maintain_order=True) if parts else pl.DataFrame()
     official_last = None
     if not meas.is_empty():
         meas, dropped = clean(meas, {f"eea:{r['code']}": r["area"] for r in rows})
         official_last = newest_hour(meas, len(rows))
-    official_ok = official_last is not None and plain(now) - (official_last + timedelta(hours=1)) <= timedelta(hours=OFFICIAL_MAX_AGE_H)
+    official_ok = fresh(official_last)
 
     # the citizen sensors' last week (complete days from the archive), cleaned like the stations;
     # with official data alongside, it also keeps their correction factor up to date
@@ -231,6 +254,7 @@ def main() -> None:
         if official_last is not None:
             print(f"  sensor.community: {sensor_community.learn(store, meas, sc)} hours with official data alongside", flush=True)
     factor, factor_basis = sensor_community.factor(store)
+    factor_via = factor_basis["via"] if factor_basis else ["eea"]   # whose station data the correction comes from; the starting value: the EEA copy
     basis_text = "the starting value" if factor_basis is None else f"from {factor_basis['hours']} hours with both"
     print(f"  sensor.community: correction factor {factor} ({basis_text})", flush=True)
 
@@ -253,6 +277,8 @@ def main() -> None:
         meas = sc_med.select(pl.lit("sc:median").alias("station_id"), pl.lit("pm25").alias("pollutant"), "ts", "value")
         last = sc_med["ts"].max()
     axis = [last - timedelta(hours=PAST_H - 1 - i) for i in range(PAST_H)]  # readings: 48 h up to `last`
+    # which official channel the values on the page came from: the page credits each one as its terms ask
+    via = sorted(meas.filter(pl.col("ts") >= axis[0])["via"].unique().to_list()) if source == "official" and "via" in meas.columns else []
     faxis = [last - timedelta(hours=PAST_H - 1 - i) for i in range(PAST_H + AHEAD_H)]  # forecast: same start, 48 h further
 
     out_stations = []
@@ -286,16 +312,45 @@ def main() -> None:
         areas.append(area)
 
     iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731  (t is UTC)
+    # air.json is public: it carries the credits too (RNMCA's terms, V.1: tell every user, visibly)
+    citizen, fc_ro, fc_en = source == "citizen", "după stații", "to the stations"
+    if citizen:
+        fc_ro, fc_en = "după senzori", "to the sensors"
+    credit = {
+        "ro": (["Sursa datelor: RNMCA (Rețeaua Națională de Monitorizare a Calității Aerului, calitateaer.ro). Datele au fost "
+                 "obținute gratuit prin API-ul RNMCA și au caracter informativ, neoficial."] if "rnmca" in via else [])
+              + (["Unele ore: Agenția Europeană de Mediu (CC BY 4.0), valori provizorii."] if "eea" in via else [])
+              + (["Senzorii cetățenilor Sensor.Community (ODC DbCL 1.0): mediana, corectată după stațiile de monitorizare."] if citizen else [])
+              + (["Pentru corecție, sursa datelor este RNMCA (calitateaer.ro), date obținute gratuit prin API-ul RNMCA, cu caracter "
+                  "informativ, neoficial."] if citizen and "rnmca" in factor_via else [])
+              + (["Date pentru corecție: ANPM, prin Agenția Europeană de Mediu (CC BY 4.0), valori provizorii."] if citizen and "eea" in factor_via else [])
+              + ["Prognoză: Institutul Meteorologic Finlandez, modelul SILAM (CC BY 4.0), ajustată " + fc_ro + ". Ore în UTC; "
+                 "fiecare valoare e media orei care începe la ora indicată. Valori rotunjite la 0,1."],
+        "en": (["Data source: RNMCA (Romania's National Air Quality Monitoring Network, calitateaer.ro). The data was "
+                 "obtained free of charge through the RNMCA API and is informative, not official."] if "rnmca" in via else [])
+              + (["Some hours: European Environment Agency (CC BY 4.0), provisional values."] if "eea" in via else [])
+              + (["Sensor.Community citizen sensors (ODC DbCL 1.0): the median, corrected to the monitoring stations."] if citizen else [])
+              + (["For the correction, the data source is RNMCA (calitateaer.ro), data obtained free of charge through the RNMCA API, "
+                  "informative, not official."] if citizen and "rnmca" in factor_via else [])
+              + (["Data for the correction: ANPM, through the European Environment Agency (CC BY 4.0), provisional values."] if citizen and "eea" in factor_via else [])
+              + ["Forecast: Finnish Meteorological Institute, SILAM model (CC BY 4.0), adjusted " + fc_en + ". Times in UTC; "
+                 "each value is the mean of the hour starting at the time given. Values rounded to 0.1."],
+    }
     doc = dict(
+        credit={k: " ".join(v) for k, v in credit.items()},
         generated=iso(datetime.now(timezone.utc)),
         latest=iso(last),
         start=iso(axis[0]),  # start (UTC) of the hour of the first value in every series; one value per hour
         source=source,       # "official", or "citizen" while the official data is late
         official_latest=iso(official_last) if official_last else None,   # start of the newest official hour (null: none in a week)
+        official_via=via,    # the official values shown came from: "rnmca" (its API), "eea" (the EEA copy); [] = citizen
+        # the share of RNMCA's values in the last week already validated by the county agency (the rest are raw), or null
+        official_validated_share=round(rn_info["validated_share"], 3) if rn_info and rn_info["validated_share"] is not None and "rnmca" in via else None,
         citizen=dict(sensors=int(sc_med.filter(pl.col("ts") == last)["n"][0]), factor=factor) if source == "citizen" else None,
         # the citizen sensors' correction now; basis null = the starting value (19 Oct - 21 Nov 2026), else
         # {hours, from, to}: the latest hours with both official and citizen data that it was worked out from
-        citizen_factor=dict(factor=factor, basis=factor_basis),
+        # via: whose station data it comes from ("rnmca", "eea"), for the credit
+        citizen_factor=dict(factor=factor, basis=factor_basis, via=factor_via),
         limits=LIMITS,
         bands={p: [[None if math.isinf(hi) else hi, label] for hi, label in EAQI[p]] for p in ("pm25", "pm10")},
         dropped=dropped,
@@ -306,7 +361,7 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     n_now = sum(1 for s in out_stations for p in ("pm25", "pm10") if s.get(p) and s[p][-1] is not None)
-    print(f"wrote {out}: {source} data, latest hour {iso(last)}, {len(out_stations)} stations ({n_now} readings that hour), "
+    print(f"wrote {out}: {source} data {via}, latest hour {iso(last)}, {len(out_stations)} stations ({n_now} readings that hour), "
           f"forecast for {sum(a['forecast'] is not None for a in areas)}/{len(areas)} areas, "
           f"bias {[a['bias'] for a in areas]}, dropped {dropped}, {out.stat().st_size // 1024} KB")
 

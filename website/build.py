@@ -17,6 +17,7 @@ Without DATA_URL (on your own computer) the local data/air.json is copied instea
 import argparse
 import hashlib
 import html
+import json
 import os
 import re
 import shutil
@@ -133,9 +134,14 @@ def data_host(out: Path) -> None:
     url = os.environ.get("SITE_URL", "").strip().rstrip("/")
     go = (f'<meta http-equiv="refresh" content="0; url={url}/">\n' if url.startswith("https://") else "")
     link = f'<p><a href="{url}/">{url}</a></p>' if url.startswith("https://") else ""
+    try:   # the credit air.json carries (RNMCA's terms: tell every user the source), also on this page
+        credit = json.loads(src.read_text(encoding="utf-8")).get("credit", {}).get("ro", "")
+    except (ValueError, AttributeError):
+        credit = ""
+    credit = f"<p>{html.escape(credit)}</p>\n" if credit else ""
     (out / "index.html").write_text(
         "<!doctype html>\n<html lang=\"ro\">\n<head>\n<meta charset=\"utf-8\">\n<title>Adia data</title>\n"
-        f"{go}</head>\n<body>\n<p>Adia: date orare despre aer (data/air.json).</p>\n{link}\n</body>\n</html>\n",
+        f"{go}</head>\n<body>\n<p>Adia: date orare despre aer (data/air.json).</p>\n{credit}{link}\n</body>\n</html>\n",
         encoding="utf-8",
     )
     print("wrote", out / "data" / "air.json", "and", out / "index.html")
